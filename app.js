@@ -76,9 +76,12 @@ function seg(key, opts) {
 function viewOverview() {
   const d = S.data;
   let h = "";
-  if (S.watch.length) {
-    h += `<h2>⭐ 自選股 <small>點右上星號加入/移除</small></h2><div class="card">${S.watch.map((w) => stockRow(S.bySym[w])).join("") || '<p class="empty">自選股目前不在追蹤清單中</p>'}</div>`;
-  }
+  const fcn = d.stocks.filter((s) => s.fcn).map((s) => s.symbol);
+  const missingFcn = fcn.filter((x) => !S.watch.includes(x));
+  const ws = S.watch.map((w) => S.bySym[w]).filter(Boolean).sort((a, b) => (b.chg1d ?? -999) - (a.chg1d ?? -999));
+  h += `<h2>⭐ 自選股 <small>${ws.length} 檔，依今日漲跌排序</small></h2>`;
+  h += `<div class="chips" style="margin:0 0 8px">${missingFcn.length ? `<button data-act="addfcn">＋ 全部 FCN 標的加入自選（${missingFcn.length} 檔）</button>` : ""}${ws.length ? `<button data-act="clearwatch">清空自選</button>` : ""}</div>`;
+  h += ws.length ? `<div class="card">${ws.map((s) => stockRow(s)).join("")}</div>` : `<p class="empty">還沒有自選股。點個股右上角星號加入，或按上方按鈕一次加入全部 FCN 標的。</p>`;
   for (const m of ["US", "JP", "HK"]) {
     const mk = d.markets[m];
     if (!mk) continue;
@@ -354,9 +357,24 @@ document.addEventListener("click", (e) => {
   if (mf) { S.market = mf.dataset.m; render(); return; }
   const sg = e.target.closest(".seg button");
   if (sg) { S.sub[sg.parentElement.dataset.seg] = sg.dataset.v; render(); return; }
+  const act = e.target.closest("[data-act]");
+  if (act) {
+    if (act.dataset.act === "addfcn") S.data.stocks.forEach((s) => s.fcn && !S.watch.includes(s.symbol) && S.watch.push(s.symbol));
+    if (act.dataset.act === "clearwatch") { if (!confirmClear()) return; S.watch = []; }
+    localStorage.setItem("watch", JSON.stringify(S.watch));
+    render();
+    return;
+  }
   const row = e.target.closest("[data-sym]");
   if (row) { $("#searchResults").hidden = true; $("#search").value = ""; openStock(row.dataset.sym); }
 });
+function confirmClear() {
+  const b = document.querySelector('[data-act="clearwatch"]');
+  if (b.dataset.armed) return true;
+  b.dataset.armed = "1"; b.textContent = "再按一次確認清空";
+  setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = "清空自選"; } }, 3000);
+  return false;
+}
 $("#sheetClose").onclick = closeSheet;
 $("#starBtn").onclick = () => {
   const i = S.watch.indexOf(S.current);
