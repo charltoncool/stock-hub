@@ -21,7 +21,7 @@ import pandas as pd
 import yfinance as yf
 
 sys.path.insert(0, os.path.dirname(__file__))
-from universe import CURRENCY, INDICES, MARKET_INDEX, STOCKS, THEMES  # noqa: E402
+from universe import CURRENCY, FCN, INDICES, MARKET_INDEX, STOCKS, THEMES  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DATA = os.path.join(ROOT, "data")
@@ -162,7 +162,8 @@ def build_market(frames):
     for sym, (mkt, name) in STOCKS.items():
         ind = frames.get(sym) is not None and indicators(frames[sym])
         if ind:
-            stocks.append({"symbol": sym, "market": mkt, "name": name, "currency": CURRENCY[mkt], **ind})
+            stocks.append({"symbol": sym, "market": mkt, "name": name, "currency": CURRENCY[mkt],
+                           "fcn": sym in FCN, **ind})
 
     # 熱門度：量能放大 + 漲跌幅絕對值 + 成交金額
     hot = {}
@@ -423,6 +424,7 @@ def main():
         print(f"只取得 {len(frames)} 檔資料，可能被限流，中止以免覆蓋舊資料。")
         sys.exit(1)
     market = build_market(frames)
+    market["missing"] = [t for t in STOCKS if t not in frames]
     market["usScreens"] = us_screens()
 
     # 個股詳細資料（財報、籌碼、新聞）

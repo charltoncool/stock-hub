@@ -52,13 +52,14 @@ async function load() {
   render();
 }
 
+const inMkt = (s, mkt = S.market) => mkt === "ALL" || (mkt === "FCN" ? s.fcn : s.market === mkt);
 function stocksIn(mkt = S.market) {
-  return S.data.stocks.filter((s) => mkt === "ALL" || s.market === mkt);
+  return S.data.stocks.filter((s) => inMkt(s, mkt));
 }
 
 function stockRow(s, extra = "") {
   if (!s) return "";
-  const hot = s.hotScore >= 80 ? `<span class="tag hot">熱</span>` : "";
+  const hot = (s.hotScore >= 80 ? `<span class="tag hot">熱</span>` : "") + (s.fcn ? `<span class="tag">FCN</span>` : "");
   return `<div class="row" data-sym="${esc(s.symbol)}">
     <div class="nm"><b>${esc(s.name)}${hot}</b><span>${esc(s.symbol)} · ${MK[s.market]}</span></div>
     ${spark(s.spark)}
@@ -111,7 +112,7 @@ function viewHot() {
   h += `<div class="card">${list.map((s) => stockRow(s, extra(s))).join("")}</div>`;
   h += `<p class="note">綜合熱度 = 量能放大(45%) + 漲跌幅度(35%) + 成交金額(20%)，在同市場追蹤股中排名。</p>`;
   const sc = S.data.usScreens || {};
-  if (S.market === "ALL" || S.market === "US") {
+  if (["ALL", "US", "FCN"].includes(S.market)) {
     const blocks = [["most_actives", "美股全市場成交最活躍"], ["day_gainers", "美股全市場漲幅榜"], ["day_losers", "美股全市場跌幅榜"]];
     for (const [k, t] of blocks) {
       if (!sc[k]?.length) continue;
@@ -126,7 +127,7 @@ function viewThemes() {
   const avg = (rows, k) => { const v = rows.map((r) => r[k]).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
   // 依市場篩選成分股，並只用該市場的成分股重新計算題材表現
   const ts = S.data.themes.map((t) => {
-    const mem = t.members.map((m) => S.bySym[m]).filter((s) => s && (S.market === "ALL" || s.market === S.market));
+    const mem = t.members.map((m) => S.bySym[m]).filter((s) => s && inMkt(s));
     if (!mem.length) return null;
     if (S.market === "ALL") return { ...t, mem };
     return { name: t.name, mem, chg1d: avg(mem, "chg1d"), chg5d: avg(mem, "chg5d"), chg1m: avg(mem, "chg1m"), chg3m: avg(mem, "chg3m"),
@@ -169,7 +170,7 @@ function viewEarnings() {
   let h = seg("earnings", [["recent", "最新財報"], ["upcoming", "即將公布"], ["growth", "營收成長"]]);
   const list = stocksIn();
   if (key === "upcoming") {
-    const up = (S.data.earningsUpcoming || []).filter((e) => S.bySym[e.symbol] && (S.market === "ALL" || S.bySym[e.symbol].market === S.market));
+    const up = (S.data.earningsUpcoming || []).filter((e) => S.bySym[e.symbol] && inMkt(S.bySym[e.symbol]));
     h += up.length ? `<div class="card">${up.map((e) => stockRow(S.bySym[e.symbol], e.date.slice(5))).join("")}</div>` : `<p class="empty">未來 45 天追蹤股沒有已排定的財報。</p>`;
     return h;
   }
@@ -368,7 +369,7 @@ $("#search").addEventListener("input", (e) => {
   const box = $("#searchResults");
   if (!q || !S.data) { box.hidden = true; return; }
   const hits = S.data.stocks.filter((s) => s.symbol.toLowerCase().includes(q) || s.name.toLowerCase().includes(q)).slice(0, 12);
-  box.innerHTML = hits.length ? hits.map((s) => `<div data-sym="${esc(s.symbol)}"><b>${esc(s.name)}</b> <span class="muted">${esc(s.symbol)}</span> <span class="${cls(s.chg1d)}">${pct(s.chg1d, 2)}</span></div>`).join("") : `<div class="muted">找不到這檔股票，目前只追蹤約 90 檔美日港熱門股。想加哪一檔告訴 Claude 即可。</div>`;
+  box.innerHTML = hits.length ? hits.map((s) => `<div data-sym="${esc(s.symbol)}"><b>${esc(s.name)}</b> <span class="muted">${esc(s.symbol)}</span> <span class="${cls(s.chg1d)}">${pct(s.chg1d, 2)}</span></div>`).join("") : `<div class="muted">找不到這檔股票，目前只追蹤約 140 檔美日港股。想加哪一檔告訴 Claude 即可。</div>`;
   box.hidden = false;
 });
 
