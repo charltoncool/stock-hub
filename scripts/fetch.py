@@ -134,6 +134,14 @@ def download(tickers, period="2y"):
             if len(df):
                 frames[t] = df
         except KeyError:
+            pass
+    missing = [t for t in tickers if t not in frames]
+    for t in missing:  # 批次下載偶爾漏掉個別代號，逐一補抓
+        time.sleep(1)
+        df = safe(lambda: yf.Ticker(t).history(period=period, auto_adjust=True))
+        if isinstance(df, pd.DataFrame) and len(df):
+            frames[t] = df
+        else:
             print(f"  ! 無資料 {t}")
     return frames
 
@@ -365,6 +373,10 @@ def details_for(sym, frame):
     return d
 
 
+def ok(x):
+    return x is not None and not (isinstance(x, float) and math.isnan(x))
+
+
 def summarize_details(d):
     """把個股詳細資料中，列表頁需要的欄位抽出來。"""
     info, q = d.get("info", {}), d.get("quarterly") or {}
@@ -374,17 +386,20 @@ def summarize_details(d):
     if info.get("sharesShort") and info.get("sharesShortPriorMonth"):
         s["shortChange"] = pct(info["sharesShort"], info["sharesShortPriorMonth"])
     rev, eps, per = q.get("revenue"), q.get("eps"), q.get("periods")
-    if rev and len(rev) >= 5 and rev[-1] and rev[-5]:
-        s["revYoY"] = pct(rev[-1], rev[-5])
-    if eps and len(eps) >= 5 and eps[-1] is not None and eps[-5]:
-        s["epsYoY"] = (eps[-1] - eps[-5]) / abs(eps[-5]) * 100
-    if per:
-        s["lastQuarter"] = per[-1]
-        s["lastRevenue"] = rev[-1] if rev else None
-        s["lastEps"] = eps[-1] if eps else None
-    past = [e for e in d.get("earnings", []) if e.get("actual") is not None]
+    # 取最近一個有營收的季度（Yahoo 最新一季常只有部分欄位）
+    i = next((k for k in range(len(rev) - 1, -1, -1) if ok(rev[k])), None) if rev else None
+    if i is not None:
+        s["lastQuarter"] = per[i]
+        s["lastRevenue"] = rev[i]
+        if i >= 4 and ok(rev[i - 4]):
+            s["revYoY"] = pct(rev[i], rev[i - 4])
+        if eps and ok(eps[i]):
+            s["lastEps"] = eps[i]
+            if i >= 4 and ok(eps[i - 4]) and eps[i - 4] != 0:
+                s["epsYoY"] = (eps[i] - eps[i - 4]) / abs(eps[i - 4]) * 100
+    past = [e for e in d.get("earnings", []) if ok(e.get("actual"))]
     if past:
-        s["lastSurprise"] = past[0].get("surprise")
+        s["lastSurprise"] = past[0].get("surprise") if ok(past[0].get("surprise")) else None
         s["lastReportDate"] = past[0]["date"]
     nxt = (d.get("calendar") or {}).get("earningsDate")
     if nxt:
@@ -439,7 +454,7 @@ def main():
         if ne:
             try:
                 d0 = dt.date.fromisoformat(str(ne)[:10])
-                if today - dt.timedelta(days=1) <= d0 <= today + dt.timedelta(days=21):
+                if today - dt.timedelta(days=1) <= d0 <= today + dt.timedelta(days=45):
                     upcoming.append({"symbol": s["symbol"], "date": d0.isoformat()})
             except ValueError:
                 pass

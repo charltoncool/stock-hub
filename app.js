@@ -163,7 +163,7 @@ function viewEarnings() {
   const list = stocksIn();
   if (key === "upcoming") {
     const up = (S.data.earningsUpcoming || []).filter((e) => S.bySym[e.symbol] && (S.market === "ALL" || S.bySym[e.symbol].market === S.market));
-    h += up.length ? `<div class="card">${up.map((e) => stockRow(S.bySym[e.symbol], e.date.slice(5))).join("")}</div>` : `<p class="empty">未來三週追蹤股沒有已排定的財報。</p>`;
+    h += up.length ? `<div class="card">${up.map((e) => stockRow(S.bySym[e.symbol], e.date.slice(5))).join("")}</div>` : `<p class="empty">未來 45 天追蹤股沒有已排定的財報。</p>`;
     return h;
   }
   let rows = list.filter((s) => s.lastQuarter);
