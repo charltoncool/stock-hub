@@ -123,16 +123,23 @@ function viewHot() {
 
 function viewThemes() {
   const key = S.sub.themes;
-  const ts = [...S.data.themes].filter((t) => S.market === "ALL" || t.members.some((m) => S.bySym[m]?.market === S.market))
-    .sort((a, b) => (b[key] ?? -999) - (a[key] ?? -999));
+  const avg = (rows, k) => { const v = rows.map((r) => r[k]).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  // 依市場篩選成分股，並只用該市場的成分股重新計算題材表現
+  const ts = S.data.themes.map((t) => {
+    const mem = t.members.map((m) => S.bySym[m]).filter((s) => s && (S.market === "ALL" || s.market === S.market));
+    if (!mem.length) return null;
+    if (S.market === "ALL") return { ...t, mem };
+    return { name: t.name, mem, chg1d: avg(mem, "chg1d"), chg5d: avg(mem, "chg5d"), chg1m: avg(mem, "chg1m"), chg3m: avg(mem, "chg3m"),
+      above20: mem.filter((r) => r.ma20 && r.price > r.ma20).length / mem.length * 100 };
+  }).filter(Boolean).sort((a, b) => (b[key] ?? -999) - (a[key] ?? -999));
   let h = seg("themes", [["chg1d", "今日"], ["chg5d", "近一週"], ["chg1m", "近一月"], ["chg3m", "近三月"]]);
   h += ts.map((t) => {
-    const mem = t.members.map((m) => S.bySym[m]).filter(Boolean).sort((a, b) => (b[key] ?? -999) - (a[key] ?? -999));
+    const mem = [...t.mem].sort((a, b) => (b[key] ?? -999) - (a[key] ?? -999));
     return `<div class="card">
       <div style="display:flex;justify-content:space-between;align-items:baseline">
         <b>${esc(t.name)}</b><span class="${cls(t[key])}" style="font-weight:600">${pct(t[key])}</span></div>
       <div class="muted">日 ${pct(t.chg1d)} · 週 ${pct(t.chg5d)} · 月 ${pct(t.chg1m)} · 站上月線 ${t.above20.toFixed(0)}%</div>
-      ${mem.map((s) => `<div class="row" data-sym="${esc(s.symbol)}" style="padding:6px 4px"><div class="nm"><b style="font-size:14px">${esc(s.name)}</b><span>${esc(s.symbol)}</span></div><span class="${cls(s[key])}">${pct(s[key])}</span></div>`).join("")}
+      ${mem.map((s) => `<div class="row" data-sym="${esc(s.symbol)}" style="padding:6px 4px"><div class="nm"><b style="font-size:14px">${esc(s.name)}</b><span>${esc(s.symbol)} · ${MK[s.market]}</span></div><span class="${cls(s[key])}">${pct(s[key])}</span></div>`).join("")}
     </div>`;
   }).join("");
   return h;
@@ -230,7 +237,7 @@ async function openStock(sym) {
   updateStar();
   const s = S.bySym[sym];
   const body = $("#sheetBody");
-  body.innerHTML = s ? header(s) + `<p class="loading">載入詳細資料…</p>` : `<p class="loading">${esc(sym)} 不在追蹤清單中。可在 scripts/universe.py 新增。</p>`;
+  body.innerHTML = s ? header(s) + `<p class="loading">載入詳細資料…</p>` : `<p class="loading">${esc(sym)} 目前沒有追蹤這檔股票。想看的話告訴 Claude，就會幫你加進追蹤清單。</p>`;
   if (!s) return;
   let d = null;
   try {
@@ -361,7 +368,7 @@ $("#search").addEventListener("input", (e) => {
   const box = $("#searchResults");
   if (!q || !S.data) { box.hidden = true; return; }
   const hits = S.data.stocks.filter((s) => s.symbol.toLowerCase().includes(q) || s.name.toLowerCase().includes(q)).slice(0, 12);
-  box.innerHTML = hits.length ? hits.map((s) => `<div data-sym="${esc(s.symbol)}"><b>${esc(s.name)}</b> <span class="muted">${esc(s.symbol)}</span> <span class="${cls(s.chg1d)}">${pct(s.chg1d, 2)}</span></div>`).join("") : `<div class="muted">找不到。可在 scripts/universe.py 新增追蹤股票。</div>`;
+  box.innerHTML = hits.length ? hits.map((s) => `<div data-sym="${esc(s.symbol)}"><b>${esc(s.name)}</b> <span class="muted">${esc(s.symbol)}</span> <span class="${cls(s.chg1d)}">${pct(s.chg1d, 2)}</span></div>`).join("") : `<div class="muted">找不到這檔股票，目前只追蹤約 90 檔美日港熱門股。想加哪一檔告訴 Claude 即可。</div>`;
   box.hidden = false;
 });
 
