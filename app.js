@@ -93,6 +93,7 @@ function viewOverview() {
   const macro = d.indices.filter((i) => i.group === "MACRO");
   h += `<h2>總經與資產</h2><div class="grid3">${macro.map((i) => `<div class="tile"><div class="n">${esc(i.name)}</div><div class="v">${num(i.price, 2)}</div><div class="c ${cls(i.chg1d)}">${pct(i.chg1d, 2)} <span class="muted">月 ${pct(i.chg1m)}</span></div></div>`).join("")}</div>`;
   h += `<p class="note">多空判斷為均線、市場廣度與 RSI 的規則式訊號，僅供研究參考，不構成投資建議。</p>`;
+  h += `<p class="note" style="text-align:center;margin-top:20px">複委託提詞器 · 設計：王崇禮</p>`;
   return h;
 }
 
