@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1419">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="複委託提詞器">
+  <title>複委託提詞器</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <strong>複委託提詞器</strong>
+      <span id="updated" class="muted"></span>
+    </div>
+    <input id="search" type="search" placeholder="搜尋代號或名稱，例：NVDA、豐田、騰訊" autocomplete="off">
+    <div id="searchResults" class="search-results" hidden></div>
+    <nav id="marketFilter" class="chips" hidden>
+      <button data-m="ALL" class="on">全部</button>
+      <button data-m="US">美股</button>
+      <button data-m="JP">日股</button>
+      <button data-m="HK">港股</button>
+    </nav>
+  </header>
+
+  <main id="view"><p class="loading">載入資料中…</p></main>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="overview" class="on"><span>📊</span>大盤</button>
+    <button data-tab="hot"><span>🔥</span>熱門</button>
+    <button data-tab="themes"><span>🧩</span>題材</button>
+    <button data-tab="flows"><span>🏦</span>籌碼</button>
+    <button data-tab="earnings"><span>📑</span>財報</button>
+  </nav>
+
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-head">
+      <button id="sheetClose" aria-label="關閉">‹ 返回</button>
+      <button id="starBtn" class="star" aria-label="加入自選">☆</button>
+    </div>
+    <div id="sheetBody"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

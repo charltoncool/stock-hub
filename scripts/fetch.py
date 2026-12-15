@@ -1,0 +1,455 @@
+"""抓取美日港股資料並輸出成 data/*.json，供網頁 App 讀取。
+
+由 GitHub Actions 定時執行；本機也可以執行：
+    pip install -r scripts/requirements.txt
+    python scripts/fetch.py            # 全部
+    python scripts/fetch.py --no-details   # 只更新行情（較快）
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import math
+import os
+import sys
+import time
+import traceback
+
+import numpy as np
+import pandas as pd
+import yfinance as yf
+
+sys.path.insert(0, os.path.dirname(__file__))
+from universe import CURRENCY, INDICES, MARKET_INDEX, STOCKS, THEMES  # noqa: E402
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+DATA = os.path.join(ROOT, "data")
+DETAILS = os.path.join(DATA, "details")
+
+
+# ---------------------------------------------------------------- helpers
+def clean(o):
+    """把 numpy / pandas / NaN 轉成可寫入 JSON 的型別。"""
+    if isinstance(o, dict):
+        return {str(k): clean(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [clean(v) for v in o]
+    if isinstance(o, (np.integer,)):
+        return int(o)
+    if isinstance(o, (np.floating, float)):
+        f = float(o)
+        return None if math.isnan(f) or math.isinf(f) else round(f, 4)
+    if isinstance(o, (pd.Timestamp, dt.datetime, dt.date)):
+        return o.strftime("%Y-%m-%d")
+    if isinstance(o, np.bool_):
+        return bool(o)
+    if o is pd.NaT:
+        return None
+    return o
+
+
+def write_json(path, obj):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(clean(obj), f, ensure_ascii=False, separators=(",", ":"))
+
+
+def pct(a, b):
+    try:
+        if a is None or b is None or b == 0 or pd.isna(a) or pd.isna(b):
+            return None
+        return (a / b - 1) * 100
+    except Exception:
+        return None
+
+
+def safe(fn, default=None):
+    try:
+        return fn()
+    except Exception as e:  # noqa: BLE001
+        print(f"  ! {getattr(fn, '__name__', 'call')}: {type(e).__name__}: {str(e)[:120]}")
+        return default
+
+
+def rsi(close: pd.Series, n=14):
+    d = close.diff()
+    up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
+    dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
+    rs = up / dn.replace(0, np.nan)
+    return float((100 - 100 / (1 + rs)).iloc[-1])
+
+
+def indicators(df: pd.DataFrame):
+    """由日線計算漲跌幅、均線、量能等指標。"""
+    df = df.dropna(subset=["Close"])
+    if len(df) < 5:
+        return None
+    c, v = df["Close"], df.get("Volume")
+    last = float(c.iloc[-1])
+
+    def back(n):
+        return float(c.iloc[-1 - n]) if len(c) > n else None
+
+    prev_year = c[c.index.year < c.index[-1].year]
+    ytd_base = float(prev_year.iloc[-1]) if len(prev_year) else None
+    ma = {n: float(c.rolling(n).mean().iloc[-1]) if len(c) >= n else None for n in (20, 60, 120, 200)}
+    out = {
+        "price": last,
+        "date": c.index[-1].strftime("%Y-%m-%d"),
+        "chg1d": pct(last, back(1)), "chg5d": pct(last, back(5)),
+        "chg1m": pct(last, back(21)), "chg3m": pct(last, back(63)),
+        "chgytd": pct(last, ytd_base),
+        "high52": float(c.tail(252).max()), "low52": float(c.tail(252).min()),
+        "ma20": ma[20], "ma60": ma[60], "ma120": ma[120], "ma200": ma[200],
+        "rsi": rsi(c) if len(c) > 20 else None,
+        "spark": [round(float(x), 4) for x in c.tail(60)],
+    }
+    out["fromHigh"] = pct(last, out["high52"])
+    if v is not None and v.notna().sum() > 20 and v.iloc[-1] > 0:
+        avg20 = float(v.iloc[-21:-1].mean())
+        out["volume"] = float(v.iloc[-1])
+        out["volRatio"] = float(v.iloc[-1] / avg20) if avg20 else None
+        out["turnover"] = float(v.iloc[-1] * last)
+    # 趨勢判斷
+    score = 0
+    for k in ("ma20", "ma60", "ma200"):
+        if out[k]:
+            score += 1 if last > out[k] else -1
+    if out["ma20"] and out["ma60"]:
+        score += 1 if out["ma20"] > out["ma60"] else -1
+    out["trendScore"] = score
+    out["trend"] = "多頭" if score >= 3 else "偏多" if score >= 1 else "空頭" if score <= -3 else "偏空" if score <= -1 else "盤整"
+    return out
+
+
+def download(tickers, period="2y"):
+    print(f"下載 {len(tickers)} 檔日線…")
+    raw = yf.download(tickers, period=period, interval="1d", group_by="ticker",
+                      auto_adjust=True, threads=True, progress=False)
+    frames = {}
+    for t in tickers:
+        try:
+            df = raw[t] if isinstance(raw.columns, pd.MultiIndex) else raw
+            df = df.dropna(how="all")
+            if len(df):
+                frames[t] = df
+        except KeyError:
+            print(f"  ! 無資料 {t}")
+    return frames
+
+
+def rank_pct(values):
+    s = pd.Series(values, dtype="float64")
+    return s.rank(pct=True).fillna(0).tolist()
+
+
+# ---------------------------------------------------------------- market overview
+def build_market(frames):
+    stocks, indices = [], []
+    for sym, (grp, name) in INDICES.items():
+        ind = frames.get(sym) is not None and indicators(frames[sym])
+        if ind:
+            indices.append({"symbol": sym, "group": grp, "name": name, **ind})
+
+    for sym, (mkt, name) in STOCKS.items():
+        ind = frames.get(sym) is not None and indicators(frames[sym])
+        if ind:
+            stocks.append({"symbol": sym, "market": mkt, "name": name, "currency": CURRENCY[mkt], **ind})
+
+    # 熱門度：量能放大 + 漲跌幅絕對值 + 成交金額
+    hot = {}
+    for mkt in ("US", "JP", "HK"):
+        rows = [s for s in stocks if s["market"] == mkt]
+        r1 = rank_pct([s.get("volRatio") for s in rows])
+        r2 = rank_pct([abs(s["chg1d"]) if s.get("chg1d") is not None else None for s in rows])
+        r3 = rank_pct([s.get("turnover") for s in rows])
+        for s, a, b, c in zip(rows, r1, r2, r3):
+            s["hotScore"] = round((0.45 * a + 0.35 * b + 0.2 * c) * 100, 1)
+        hot[mkt] = [s["symbol"] for s in sorted(rows, key=lambda x: -x["hotScore"])]
+
+    by_sym = {s["symbol"]: s for s in stocks}
+    themes = []
+    for name, members in THEMES.items():
+        rows = [by_sym[m] for m in members if m in by_sym]
+        if not rows:
+            continue
+
+        def avg(k):
+            vals = [r[k] for r in rows if r.get(k) is not None]
+            return sum(vals) / len(vals) if vals else None
+
+        best = max(rows, key=lambda r: r.get("chg5d") or -999)
+        themes.append({
+            "name": name, "members": [r["symbol"] for r in rows],
+            "chg1d": avg("chg1d"), "chg5d": avg("chg5d"), "chg1m": avg("chg1m"), "chg3m": avg("chg3m"),
+            "above20": sum(1 for r in rows if r.get("ma20") and r["price"] > r["ma20"]) / len(rows) * 100,
+            "leader": best["symbol"],
+        })
+    themes.sort(key=lambda t: -(t["chg5d"] or -999))
+
+    markets = {}
+    idx_by = {i["symbol"]: i for i in indices}
+    vix = idx_by.get("^VIX")
+    tnx = idx_by.get("^TNX")
+    for mkt in ("US", "JP", "HK"):
+        rows = [s for s in stocks if s["market"] == mkt]
+        idx = idx_by.get(MARKET_INDEX[mkt])
+        n = len(rows) or 1
+        b20 = sum(1 for s in rows if s.get("ma20") and s["price"] > s["ma20"]) / n * 100
+        b60 = sum(1 for s in rows if s.get("ma60") and s["price"] > s["ma60"]) / n * 100
+        up = sum(1 for s in rows if (s.get("chg1d") or 0) > 0)
+        score = (idx["trendScore"] if idx else 0) + (1 if b20 > 60 else -1 if b20 < 40 else 0) + (1 if b60 > 60 else -1 if b60 < 40 else 0)
+        notes = []
+        if idx:
+            notes.append(f"{INDICES[MARKET_INDEX[mkt]][1]} 收 {idx['price']:,.0f}，日 {fmt(idx['chg1d'])}、週 {fmt(idx['chg5d'])}、月 {fmt(idx['chg1m'])}，趨勢「{idx['trend']}」。")
+            if idx.get("rsi"):
+                if idx["rsi"] > 70:
+                    notes.append(f"指數 RSI {idx['rsi']:.0f} 進入過熱區，追高宜分批。")
+                elif idx["rsi"] < 30:
+                    notes.append(f"指數 RSI {idx['rsi']:.0f} 進入超賣區，留意反彈機會。")
+            if idx.get("fromHigh") is not None:
+                notes.append(f"距 52 週高點 {fmt(idx['fromHigh'])}。")
+        notes.append(f"追蹤股中 {b20:.0f}% 站上月線、{b60:.0f}% 站上季線；今日 {up}/{len(rows)} 檔上漲。")
+        if mkt == "US" and vix:
+            lvl = "偏高，市場情緒緊張" if vix["price"] > 25 else "偏低，情緒樂觀" if vix["price"] < 15 else "中性"
+            notes.append(f"VIX {vix['price']:.1f}（{lvl}）。")
+        if mkt == "US" and tnx and tnx.get("chg5d") is not None:
+            notes.append(f"美10年債殖利率 {tnx['price']:.2f}%，週變動 {fmt(tnx['chg5d'])}。")
+        if mkt == "JP":
+            jpy = idx_by.get("JPY=X")
+            if jpy:
+                notes.append(f"美元/日圓 {jpy['price']:.1f}，月變動 {fmt(jpy['chg1m'])}（日圓走貶通常有利出口股）。")
+        mts = [t for t in themes if any(STOCKS.get(m, ("",))[0] == mkt for m in t["members"])]
+        if mts:
+            notes.append(f"本週強勢題材：{mts[0]['name']}（{fmt(mts[0]['chg5d'])}）；弱勢：{mts[-1]['name']}（{fmt(mts[-1]['chg5d'])}）。")
+        markets[mkt] = {
+            "score": score,
+            "view": "偏多" if score >= 3 else "中性偏多" if score >= 1 else "偏空" if score <= -3 else "中性偏空" if score <= -1 else "中性",
+            "breadth20": b20, "breadth60": b60, "up": up, "total": len(rows), "notes": notes,
+        }
+    return {"indices": indices, "stocks": stocks, "hot": hot, "themes": themes, "markets": markets}
+
+
+def fmt(x):
+    return "—" if x is None else f"{x:+.1f}%"
+
+
+# ---------------------------------------------------------------- US screeners
+def us_screens():
+    out = {}
+    for key in ("most_actives", "day_gainers", "day_losers", "most_shorted_stocks"):
+        res = safe(lambda: yf.screen(key, count=15), {})
+        rows = []
+        for q in (res or {}).get("quotes", []):
+            rows.append({
+                "symbol": q.get("symbol"), "name": q.get("shortName") or q.get("longName"),
+                "price": q.get("regularMarketPrice"), "chg1d": q.get("regularMarketChangePercent"),
+                "volume": q.get("regularMarketVolume"), "marketCap": q.get("marketCap"),
+            })
+        out[key] = rows
+        time.sleep(0.5)
+    return out
+
+
+# ---------------------------------------------------------------- per-stock details
+INFO_KEYS = [
+    "longName", "sector", "industry", "marketCap", "trailingPE", "forwardPE", "priceToBook",
+    "pegRatio", "dividendYield", "beta", "profitMargins", "grossMargins", "operatingMargins",
+    "revenueGrowth", "earningsGrowth", "returnOnEquity", "debtToEquity", "freeCashflow",
+    "heldPercentInstitutions", "heldPercentInsiders", "shortPercentOfFloat", "shortRatio",
+    "sharesShort", "sharesShortPriorMonth", "floatShares", "recommendationKey",
+    "recommendationMean", "targetMeanPrice", "targetHighPrice", "targetLowPrice",
+    "numberOfAnalystOpinions", "averageVolume", "averageVolume10days", "currency",
+    "earningsTimestamp", "trailingEps", "forwardEps", "website",
+]
+
+FIN_ROWS = {
+    "revenue": ["Total Revenue", "Operating Revenue"],
+    "grossProfit": ["Gross Profit"],
+    "operatingIncome": ["Operating Income"],
+    "netIncome": ["Net Income", "Net Income Common Stockholders"],
+    "eps": ["Diluted EPS", "Basic EPS"],
+}
+
+
+def financial_table(df: pd.DataFrame):
+    if df is None or df.empty:
+        return None
+    cols = sorted(df.columns)[-8:]
+    out = {"periods": [c.strftime("%Y-%m-%d") for c in cols]}
+    for key, names in FIN_ROWS.items():
+        for n in names:
+            if n in df.index:
+                out[key] = [None if pd.isna(df.at[n, c]) else float(df.at[n, c]) for c in cols]
+                break
+    return out
+
+
+def news_items(t):
+    items = []
+    for n in (t.news or [])[:8]:
+        c = n.get("content", n)
+        url = (c.get("canonicalUrl") or {}).get("url") if isinstance(c.get("canonicalUrl"), dict) else c.get("link")
+        prov = c.get("provider")
+        items.append({
+            "title": c.get("title"),
+            "publisher": prov.get("displayName") if isinstance(prov, dict) else c.get("publisher"),
+            "time": c.get("pubDate") or c.get("providerPublishTime"),
+            "url": url,
+        })
+    return [i for i in items if i["title"]]
+
+
+def details_for(sym, frame):
+    t = yf.Ticker(sym)
+    d = {"symbol": sym, "market": STOCKS[sym][0], "name": STOCKS[sym][1]}
+    if frame is not None:
+        c = frame["Close"].dropna().tail(260)
+        d["history"] = {"d": [x.strftime("%Y-%m-%d") for x in c.index], "c": [round(float(x), 4) for x in c]}
+
+    info = safe(lambda: t.info, {}) or {}
+    d["info"] = {k: info.get(k) for k in INFO_KEYS if info.get(k) is not None}
+
+    q = safe(lambda: t.quarterly_income_stmt)
+    d["quarterly"] = safe(lambda: financial_table(q))
+    a = safe(lambda: t.income_stmt)
+    d["annual"] = safe(lambda: financial_table(a))
+
+    ed = safe(lambda: t.get_earnings_dates(limit=8))
+    if isinstance(ed, pd.DataFrame) and not ed.empty:
+        d["earnings"] = [{"date": i.strftime("%Y-%m-%d"), "estimate": r.get("EPS Estimate"),
+                          "actual": r.get("Reported EPS"), "surprise": r.get("Surprise(%)")}
+                         for i, r in ed.iterrows()]
+    cal = safe(lambda: t.calendar, {}) or {}
+    if isinstance(cal, dict) and cal:
+        dates = cal.get("Earnings Date") or []
+        d["calendar"] = {"earningsDate": dates[0] if dates else None,
+                         "epsAvg": cal.get("Earnings Average"), "revenueAvg": cal.get("Revenue Average")}
+
+    rec = safe(lambda: t.recommendations_summary)
+    if isinstance(rec, pd.DataFrame) and not rec.empty:
+        d["recommendations"] = rec.head(4).to_dict("records")
+
+    ud = safe(lambda: t.upgrades_downgrades)
+    if isinstance(ud, pd.DataFrame) and not ud.empty:
+        ud = ud.sort_index(ascending=False).head(8)
+        d["ratings"] = [{"date": i.strftime("%Y-%m-%d"), **{k: r.get(k) for k in ("Firm", "ToGrade", "FromGrade", "Action")}}
+                        for i, r in ud.iterrows()]
+
+    mh = safe(lambda: t.major_holders)
+    if isinstance(mh, pd.DataFrame) and not mh.empty:
+        d["majorHolders"] = {str(k): (float(v.iloc[0]) if hasattr(v, "iloc") else v) for k, v in mh.iterrows()}
+
+    ih = safe(lambda: t.institutional_holders)
+    if isinstance(ih, pd.DataFrame) and not ih.empty:
+        d["institutions"] = ih.head(10).to_dict("records")
+
+    if d["market"] == "US":
+        it = safe(lambda: t.insider_transactions)
+        if isinstance(it, pd.DataFrame) and not it.empty:
+            it = it.copy()
+            it["Start Date"] = pd.to_datetime(it["Start Date"], errors="coerce")
+            recent = it[it["Start Date"] >= pd.Timestamp.now() - pd.Timedelta(days=90)]
+            txt = recent["Text"].fillna("").str.lower()
+            d["insiderSummary"] = {
+                "buyValue": float(recent.loc[txt.str.contains("purchase"), "Value"].fillna(0).sum()),
+                "sellValue": float(recent.loc[txt.str.contains("sale"), "Value"].fillna(0).sum()),
+                "buyCount": int(txt.str.contains("purchase").sum()),
+                "sellCount": int(txt.str.contains("sale").sum()),
+            }
+            d["insiders"] = [{"date": r["Start Date"], "insider": r.get("Insider"), "position": r.get("Position"),
+                              "text": r.get("Text"), "shares": r.get("Shares"), "value": r.get("Value")}
+                             for _, r in it.head(10).iterrows()]
+
+    d["news"] = safe(lambda: news_items(t), [])
+    return d
+
+
+def summarize_details(d):
+    """把個股詳細資料中，列表頁需要的欄位抽出來。"""
+    info, q = d.get("info", {}), d.get("quarterly") or {}
+    s = {k: info.get(k) for k in ("marketCap", "trailingPE", "forwardPE", "heldPercentInstitutions",
+                                  "heldPercentInsiders", "shortPercentOfFloat", "shortRatio",
+                                  "recommendationKey", "targetMeanPrice", "numberOfAnalystOpinions")}
+    if info.get("sharesShort") and info.get("sharesShortPriorMonth"):
+        s["shortChange"] = pct(info["sharesShort"], info["sharesShortPriorMonth"])
+    rev, eps, per = q.get("revenue"), q.get("eps"), q.get("periods")
+    if rev and len(rev) >= 5 and rev[-1] and rev[-5]:
+        s["revYoY"] = pct(rev[-1], rev[-5])
+    if eps and len(eps) >= 5 and eps[-1] is not None and eps[-5]:
+        s["epsYoY"] = (eps[-1] - eps[-5]) / abs(eps[-5]) * 100
+    if per:
+        s["lastQuarter"] = per[-1]
+        s["lastRevenue"] = rev[-1] if rev else None
+        s["lastEps"] = eps[-1] if eps else None
+    past = [e for e in d.get("earnings", []) if e.get("actual") is not None]
+    if past:
+        s["lastSurprise"] = past[0].get("surprise")
+        s["lastReportDate"] = past[0]["date"]
+    nxt = (d.get("calendar") or {}).get("earningsDate")
+    if nxt:
+        s["nextEarnings"] = clean(nxt)
+    if d.get("insiderSummary"):
+        s["insiderNet"] = d["insiderSummary"]["buyValue"] - d["insiderSummary"]["sellValue"]
+    return s
+
+
+# ---------------------------------------------------------------- main
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-details", action="store_true", help="略過個股財報/籌碼（較快）")
+    ap.add_argument("--only", nargs="*", help="只抓指定代號的個股詳細資料")
+    args = ap.parse_args()
+    os.makedirs(DETAILS, exist_ok=True)
+
+    started = time.time()
+    frames = download(list(INDICES) + list(STOCKS))
+    if len(frames) < len(STOCKS) * 0.5:
+        print(f"只取得 {len(frames)} 檔資料，可能被限流，中止以免覆蓋舊資料。")
+        sys.exit(1)
+    market = build_market(frames)
+    market["usScreens"] = us_screens()
+
+    # 個股詳細資料（財報、籌碼、新聞）
+    summary_path = os.path.join(DATA, "fundamentals.json")
+    summaries = {}
+    if os.path.exists(summary_path):
+        with open(summary_path, encoding="utf-8") as f:
+            summaries = json.load(f)
+    if not args.no_details:
+        targets = args.only or list(STOCKS)
+        for i, sym in enumerate(targets, 1):
+            print(f"[{i}/{len(targets)}] {sym}")
+            try:
+                d = details_for(sym, frames.get(sym))
+                d["updated"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
+                write_json(os.path.join(DETAILS, f"{sym}.json"), d)
+                summaries[sym] = summarize_details(d)
+            except Exception:  # noqa: BLE001
+                traceback.print_exc()
+            time.sleep(0.4)
+    for s in market["stocks"]:
+        s.update({k: v for k, v in summaries.get(s["symbol"], {}).items()})
+
+    # 未來 21 天內財報
+    today = dt.date.today()
+    upcoming = []
+    for s in market["stocks"]:
+        ne = s.get("nextEarnings")
+        if ne:
+            try:
+                d0 = dt.date.fromisoformat(str(ne)[:10])
+                if today - dt.timedelta(days=1) <= d0 <= today + dt.timedelta(days=21):
+                    upcoming.append({"symbol": s["symbol"], "date": d0.isoformat()})
+            except ValueError:
+                pass
+    market["earningsUpcoming"] = sorted(upcoming, key=lambda x: x["date"])
+    market["updated"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
+
+    write_json(summary_path, summaries)
+    write_json(os.path.join(DATA, "market.json"), market)
+    print(f"完成，用時 {time.time() - started:.0f} 秒；{len(market['stocks'])} 檔個股、{len(market['indices'])} 項指標。")
+
+
+if __name__ == "__main__":
+    main()
