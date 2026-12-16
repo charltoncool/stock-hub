@@ -385,7 +385,7 @@ function dcaMetrics(x) {
   const b = x.backtest || {}, d = x.div || {}, g = x.growth || {};
   const m = [];
   if (x.kind === "div") m.push(["股息連增", d.growthYears != null ? d.growthYears + " 年" : "無資料"], ["殖利率", d.yield != null ? num(d.yield, 2) + "%" : "無資料"], ["配息率", d.payout != null ? ratio(d.payout, 0) : "無資料"]);
-  if (x.kind === "growth") m.push(["營收年增", g.revCagr != null ? pct(g.revCagr) : "無資料"], ["EPS 年增", g.epsCagr != null ? pct(g.epsCagr) : "無資料"], ["毛利率", g.gmLast != null ? `${g.gmLast.toFixed(0)}%${g.gmFirst != null ? (g.gmLast >= g.gmFirst ? " ↑" : " ↓") : ""}` : "無資料"]);
+  if (x.kind === "growth") m.push(["營收年增", g.revCagr != null ? pct(g.revCagr) : "無資料"], ["獲利年增", g.epsCagr != null ? pct(g.epsCagr) : "無資料"], ["毛利率", g.gmLast != null ? `${g.gmLast.toFixed(0)}%${g.gmFirst != null ? (g.gmLast >= g.gmFirst ? " ↑" : " ↓") : ""}` : "無資料"]);
   if (x.kind === "etf") m.push(["殖利率", d.yield != null ? num(d.yield, 2) + "%" : "無資料"], ["年化波動", b.vol != null ? b.vol.toFixed(0) + "%" : "無資料"]);
   m.push(["最大回檔", b.maxDD != null ? pct(b.maxDD, 0) : "無資料"]);
   return m;
@@ -420,7 +420,7 @@ function viewDca() {
         ${dcaCurve(b.curve)}` : `<p class="muted">歷史資料不足 5 年，無法回測</p>`}
     </div>`;
   }).join("");
-  h += `<p class="note">篩選分數是依「${S.dcaKind === "div" ? "股息連續成長年數、殖利率、配息率、自由現金流、波動度、回測年化" : S.dcaKind === "growth" ? "營收與 EPS 年複合成長、毛利率趨勢、回測年化、最大回檔" : "回測年化、最大回檔、波動度、殖利率"}」計算的規則分數（0–100），缺資料的項目不計分。過去績效不代表未來，僅供研究，不構成投資建議。資料更新：${esc((S.dca.updated || "").slice(0, 10))}</p>`;
+  h += `<p class="note">篩選分數是依「${S.dcaKind === "div" ? "股息連續成長年數、殖利率、配息率、自由現金流、波動度、回測年化" : S.dcaKind === "growth" ? "營收與獲利（EPS 或淨利）年複合成長、毛利率趨勢、回測年化、最大回檔" : "回測年化、最大回檔、波動度、殖利率"}」計算的規則分數（0–100），缺資料的項目不計分。過去績效不代表未來，僅供研究，不構成投資建議。資料更新：${esc((S.dca.updated || "").slice(0, 10))}</p>`;
   return h + footer();
 }
 function openDca(sym) {
@@ -439,11 +439,11 @@ function openDca(sym) {
     <div><span>連續成長</span><span>${d.growthYears != null ? d.growthYears + " 年" : "無資料"}</span></div><div><span>5 年股息年增</span><span>${pct(d.divCagr5)}</span></div></div>`;
   if (d.annual && d.annual.length) h += `<div class="muted" style="margin-top:8px">每年配息（美元／股）</div>` + barChart(d.annual.map((a) => String(a.y)), d.annual.map((a) => a.v), 340, 120, (v) => v.toFixed(2), (p) => p);
   if (x.kind !== "etf") {
-    h += `<h3>成長</h3><div class="kv"><div><span>營收年複合成長</span><span class="${cls(g.revCagr)}">${pct(g.revCagr)}</span></div><div><span>EPS 年複合成長</span><span class="${cls(g.epsCagr)}">${pct(g.epsCagr)}</span></div>
+    h += `<h3>成長</h3><div class="kv"><div><span>營收年複合成長</span><span class="${cls(g.revCagr)}">${pct(g.revCagr)}</span></div><div><span>${g.profitBasis === "淨利" ? "淨利" : "EPS"} 年複合成長</span><span class="${cls(g.epsCagr)}">${pct(g.epsCagr)}</span></div>
       <div><span>毛利率</span><span>${g.gmFirst != null ? `${g.gmFirst.toFixed(0)}% → ${g.gmLast.toFixed(0)}%` : "無資料"}</span></div><div><span>自由現金流</span><span>${big(g.fcf)}</span></div>
       <div><span>負債權益比</span><span>${g.debtToEquity != null ? num(g.debtToEquity, 0) + "%" : "—"}</span></div><div><span>ROE</span><span>${ratio(g.roe)}</span></div></div>`;
     if (g.revenue) h += `<div class="card scroll-x" style="margin-top:8px"><table><tr><th>年度</th>${g.years.map((y) => `<th>${y}</th>`).join("")}</tr>
-      <tr><td>營收</td>${g.revenue.map((v) => `<td>${big(v)}</td>`).join("")}</tr>${g.eps ? `<tr><td>EPS</td>${g.eps.map((v) => `<td>${num(v)}</td>`).join("")}</tr>` : ""}</table></div>`;
+      <tr><td>營收</td>${g.revenue.map((v) => `<td>${big(v)}</td>`).join("")}</tr>${g.eps && g.eps.some((v) => v != null) ? `<tr><td>EPS</td>${g.eps.map((v) => `<td>${num(v)}</td>`).join("")}</tr>` : ""}${g.netIncome ? `<tr><td>淨利</td>${g.netIncome.map((v) => `<td>${big(v)}</td>`).join("")}</tr>` : ""}</table></div>`;
   }
   if (S.bySym[x.symbol]) h += `<button class="btn" data-sym="${esc(x.symbol)}">看個股完整資料 ›</button>`;
   h += `<p class="note">回測以含息調整價計（股息再投入），每月第一個交易日依當日匯率換匯買進，現值以最新匯率換回台幣；不含手續費與稅。過去績效不代表未來。</p>`;

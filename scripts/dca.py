@@ -150,6 +150,13 @@ def growth_stats(t, info):
             sp = span(eps)
             if sp:
                 out["epsCagr"] = cagr(eps[sp[0]], eps[sp[1]], sp[2])
+        ni = row("Net Income Common Stockholders", "Net Income")
+        if out.get("epsCagr") is None and ni:  # Yahoo 年度 EPS 常缺，改用淨利成長
+            out["netIncome"] = ni
+            sp = span(ni)
+            if sp:
+                out["epsCagr"] = cagr(ni[sp[0]], ni[sp[1]], sp[2])
+                out["profitBasis"] = "淨利"
         if rev and gp:
             both = [i for i in range(len(cols)) if rev[i] and gp[i] is not None]
             if len(both) >= 2:
