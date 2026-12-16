@@ -4,7 +4,7 @@
 
 const S = {
   data: null, bySym: {}, themeOf: {}, tab: "today", market: "ALL",
-  rank: "hot", fcnSort: "chg1d", flowDay: 0, flowDays: 0, playing: null, range: 120,
+  rank: "hot", fcnSort: "chg1d", todayMkt: "US", flowDay: 0, flowDays: 0, playing: null, range: 120,
   watch: JSON.parse(localStorage.getItem("watch") || "[]"),
   current: null, history: null,
 };
@@ -79,7 +79,7 @@ async function load() {
   S.flowDays = lens.length ? Math.max(0, Math.min(15, ...lens)) : 0;
   const hash = decodeURIComponent(location.hash.slice(1));
   if (hash.startsWith("s/")) openStock(hash.slice(2));
-  else if (hash.startsWith("t/")) openTheme(hash.slice(2));
+  else if (hash.startsWith("t/")) { const [n, mk] = hash.slice(2).split("/"); openTheme(n, mk || "ALL"); }
   render();
 }
 
@@ -124,36 +124,53 @@ const QUAD = {
 };
 
 /* ---------- 今日 ---------- */
+function marketSentiment(m) {
+  const rows = S.data.stocks.filter((s) => s.market === m);
+  const n = rows.length || 1;
+  const b20 = rows.filter((s) => s.ma20 && s.price > s.ma20).length / n * 100;
+  const upr = rows.filter((s) => (s.chg1d || 0) > 0).length / n * 100;
+  const rsi = avg(rows, "rsi") ?? 50, rsiS = Math.max(0, Math.min(100, (rsi - 20) / 60 * 100));
+  const vix = S.data.indices.find((i) => i.symbol === "^VIX");
+  let sc = m === "US" && vix
+    ? 0.35 * b20 + 0.25 * rsiS + 0.25 * Math.max(0, Math.min(100, (35 - vix.price) / 23 * 100)) + 0.15 * upr
+    : 0.45 * b20 + 0.35 * rsiS + 0.2 * upr;
+  sc = Math.round(Math.max(0, Math.min(100, sc)));
+  return { score: sc, label: sc < 20 ? "極度恐慌" : sc < 40 ? "恐慌" : sc <= 60 ? "中性" : sc <= 80 ? "樂觀" : "極度樂觀" };
+}
+
 function viewToday() {
-  const d = S.data, sen = d.sentiment || { score: 50, label: "中性" };
-  const tf = themeFlows(0, "ALL").sort((a, b) => b.f5 - a.f5);
+  const d = S.data, m = S.todayMkt, sen = marketSentiment(m);
+  const idxDate = d.indices.find((i) => i.group === m)?.date;
+  const tf = themeFlows(0, m).sort((a, b) => b.f5 - a.f5);
   const inflow = tf.filter((t) => t.f5 > 0).slice(0, 3), outflow = [...tf].reverse().filter((t) => t.f5 < 0).slice(0, 3);
-  const abn = d.stocks.filter((s) => (s.volRatio || 0) >= 2 && Math.abs(s.chg1d || 0) >= 3).sort((a, b) => b.volRatio - a.volRatio).slice(0, 6);
+  const abn = d.stocks.filter((s) => s.market === m && (s.volRatio || 0) >= 2 && Math.abs(s.chg1d || 0) >= 3).sort((a, b) => b.volRatio - a.volRatio).slice(0, 6);
+  const top = d.stocks.filter((s) => s.market === m && s.chg1d != null).sort((a, b) => b.chg1d - a.chg1d);
   const wk = new Date(Date.now() + 8 * 864e5).toISOString().slice(0, 10);
-  const er = (d.earningsUpcoming || []).filter((e) => e.date <= wk && S.bySym[e.symbol]).slice(0, 8);
+  const er = (d.earningsUpcoming || []).filter((e) => e.date <= wk && S.bySym[e.symbol]?.market === m).slice(0, 8);
   const pill = (s, extra) => `<span class="pill" data-sym="${esc(s.symbol)}">${esc(s.name)} <span class="${extra ? "" : cls(s.chg1d)}">${extra ?? pct(s.chg1d)}</span></span>`;
-  const tpill = (t) => `<span class="pill" data-theme="${esc(t.name)}">${esc(t.name)} <span class="${cls(t.f5)}">${usd(t.f5)}</span></span>`;
+  const tpill = (t) => `<span class="pill" data-theme="${esc(t.name)}" data-mkt="${m}">${esc(t.name)} <span class="${cls(t.f5)}">${usd(t.f5)}</span></span>`;
   const sc = sen.score;
   let h = `<div class="card hero" style="margin-top:6px">
-    <div style="display:flex;justify-content:space-between;align-items:baseline">
-      <b style="font-size:16px">今日重點 <span class="muted">${md(d.indices[0]?.date)}</span></b>
-      <span>市場情緒 <b class="num" style="font-size:18px;color:${sc > 60 ? "var(--up)" : sc < 40 ? "var(--down)" : "var(--amber)"}">${sc}</b> ${esc(sen.label)}</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font-size:16px">今日重點 <span class="muted">${md(idxDate)}</span></b>
+      <div class="rng" data-chips="todayMkt">${["US", "JP", "HK"].map((k) => `<button data-v="${k}" class="${m === k ? "on" : ""}">${MK[k]}</button>`).join("")}</div></div>
+    <div style="margin-top:8px">${MK[m]}情緒 <b class="num" style="font-size:18px;color:${sc > 60 ? "var(--up)" : sc < 40 ? "var(--down)" : "var(--amber)"}">${sc}</b> ${esc(sen.label)}</div>
     <div class="gauge"><i style="left:${sc}%"></i></div><div class="gauge-l"><span>恐慌</span><span>中性</span><span>貪婪</span></div>
     <ul class="hl">
       <li><b>資金流入</b>${inflow.map(tpill).join("") || "—"}</li>
       <li><b>資金流出</b>${outflow.map(tpill).join("") || "—"}</li>
+      ${top.length ? `<li><b>漲幅前三</b>${top.slice(0, 3).map((s) => pill(s)).join("")}</li><li><b>跌幅前三</b>${top.slice(-3).reverse().map((s) => pill(s)).join("")}</li>` : ""}
       ${abn.length ? `<li><b>爆量異動</b>${abn.map((s) => pill(s)).join("")}</li>` : ""}
       ${er.length ? `<li><b>近期財報</b>${er.map((e) => pill(S.bySym[e.symbol], md(e.date))).join("")}</li>` : ""}
     </ul>
-    <button class="btn" data-act="share">⇪ 分享今日盤面摘要</button>
   </div>
-  <p class="note">情緒指標綜合市場廣度、RSI、VIX 與漲跌家數。資金為「成交金額 × 漲跌」量價推估，近 5 日、美元計。</p>`;
+  <p class="note">情緒指標綜合市場廣度、RSI、漲跌家數（美股另含 VIX）。資金為「成交金額 × 漲跌」量價推估，近 5 日、美元計，只計入該市場的股票。</p>`;
 
-  for (const m of ["US", "JP", "HK"]) {
-    const mk = d.markets[m];
+  for (const mm of ["US", "JP", "HK"]) {
+    const mk = d.markets[mm];
     if (!mk) continue;
-    const idx = d.indices.filter((i) => i.group === m);
-    h += `<h2><span class="t">${MK[m]}</span><span class="badge ${viewCls(mk.view)}">${mk.view}</span></h2>
+    const idx = d.indices.filter((i) => i.group === mm);
+    h += `<h2><span class="t">${MK[mm]}</span><span class="badge ${viewCls(mk.view)}">${mk.view}</span></h2>
       <div class="grid3">${idx.map((i) => `<div class="tile"><div class="n">${esc(i.name)}</div><div class="v num">${num(i.price, i.price > 1000 ? 0 : 2)}</div><div class="c ${cls(i.chg1d)}">${pct(i.chg1d, 2)} <span class="muted">月 ${pct(i.chg1m)}</span></div></div>`).join("")}</div>
       <div class="card" style="margin-top:8px">
         <div style="display:flex;justify-content:space-between" class="muted"><span>站上月線 ${mk.breadth20.toFixed(0)}%</span><span>今日上漲 ${mk.up}/${mk.total}</span></div>
@@ -168,21 +185,6 @@ function viewToday() {
   return h + footer();
 }
 const footer = () => `<div class="footer">複委託提詞器 · 設計 <b>王崇禮</b></div>`;
-
-function shareText() {
-  const d = S.data, sen = d.sentiment || {};
-  const ib = Object.fromEntries(d.indices.map((i) => [i.symbol, i]));
-  const line = (k) => (ib[k] ? `${ib[k].name} ${num(ib[k].price, 0)}（${pct(ib[k].chg1d, 2)}）` : "");
-  const tf = themeFlows(0, "ALL").sort((a, b) => b.f5 - a.f5);
-  return [`【複委託提詞器｜今日盤面 ${md(d.indices[0]?.date)}】`,
-    `美股：${line("^GSPC")}、${line("^IXIC")}，${d.markets.US?.view}`,
-    `日股：${line("^N225")}，${d.markets.JP?.view}`,
-    `港股：${line("^HSI")}，${d.markets.HK?.view}`,
-    `市場情緒 ${sen.score}（${sen.label}）`,
-    `資金流入：${tf.slice(0, 3).map((t) => t.name).join("、")}`,
-    `資金流出：${tf.slice(-3).reverse().map((t) => t.name).join("、")}`,
-    `※ 僅供研究參考，不構成投資建議`].join("\n");
-}
 
 /* ---------- 資金（泡泡圖） ---------- */
 function bubbleChart(list) {
@@ -213,7 +215,7 @@ function bubbleChart(list) {
   for (const t of [...list].sort((a, b) => b.turn - a.turn)) {
     const r = 7 + Math.sqrt(t.turn / mt) * 22, x = X(t), y = Y(t), q = QUAD[t.quad];
     const label = t.name.length > 6 ? t.name.slice(0, 6) + "…" : t.name;
-    g += `<g class="bubble" data-theme="${esc(t.name)}" style="transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px)">
+    g += `<g class="bubble" data-theme="${esc(t.name)}" data-mkt="${S.market}" style="transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px)">
       <circle r="${r.toFixed(1)}" fill="url(#g${t.quad})" stroke="${q.c}" stroke-opacity=".9"/>
       ${labelled.has(t.name) ? `<text text-anchor="middle" y="-1" font-size="10" fill="#fff" font-weight="600" paint-order="stroke" stroke="rgba(7,11,20,.7)" stroke-width="3">${esc(label)}</text>
       <text text-anchor="middle" y="10" font-size="9" fill="#fff" paint-order="stroke" stroke="rgba(7,11,20,.7)" stroke-width="3">${usd(t.f5)}</text>` : ""}
@@ -234,7 +236,12 @@ function viewFlow() {
   const cnt = { q1: 0, q2: 0, q3: 0, q4: 0 };
   list.forEach((t) => cnt[t.quad]++);
   const byF = [...list].sort((a, b) => b.f5 - a.f5);
-  let h = `<div class="grid4" style="margin-top:6px">${Object.entries(QUAD).map(([k, q]) => `<div class="qbox" style="border-left-color:${q.c}"><b style="color:${q.c}">${cnt[k]}</b><span>${q.n}</span></div>`).join("")}</div>`;
+  const tot = list.length || 1;
+  let h = `<div class="card" style="margin-top:6px;padding:10px 14px">
+    <div class="muted" style="margin-bottom:6px">${list.length} 個題材的資金狀態</div>
+    <div class="dist">${Object.entries(QUAD).filter(([k]) => cnt[k]).map(([k, q]) => `<i style="flex:${cnt[k]};background:${q.c}"></i>`).join("")}</div>
+    <div class="legend">${Object.entries(QUAD).map(([k, q]) => `<span><i style="background:${q.c}"></i>${q.n} <b>${cnt[k]}</b><small>${Math.round(cnt[k] / tot * 100)}%</small></span>`).join("")}</div>
+  </div>`;
   h += `<div class="card" style="margin-top:10px;padding:8px">
     <div style="display:flex;justify-content:space-between;padding:2px 6px"><b>題材資金輪動</b><span class="muted">泡泡大小＝成交金額</span></div>
     <div class="bubble-wrap">${bubbleChart(list)}</div>
@@ -249,7 +256,7 @@ function viewFlow() {
   <p class="note">美日港沒有每日公布的法人買賣超，這裡以「成交金額 × 漲跌強度」推估資金方向（量價推估，美元）。橫軸＝近 5 日淨流入占成交金額比例，縱軸＝今日資金相對前 5 日平均的變化（加速或放緩）。大盤 ETF 不列入。按 ▶ 回放近三週輪動，點泡泡看成分股。</p>`;
   const mxf = Math.max(...byF.map((t) => Math.abs(t.f5))) || 1;
   h += `<h2><span class="t">題材資金排行</span><small>近5日推估淨流入</small></h2><div class="card">`;
-  h += byF.map((t, i) => `<div class="row" data-theme="${esc(t.name)}">
+  h += byF.map((t, i) => `<div class="row" data-theme="${esc(t.name)}" data-mkt="${S.market}">
       <div class="rk">${i + 1}</div>
       <div class="nm"><b><span style="color:${QUAD[t.quad].c}">●</span> ${esc(t.name)}</b>
         <span>今日 <span class="${cls(t.f1)}">${usd(t.f1)}</span> · ${t.up}/${t.mem.length} 檔上漲${t.lead ? ` · 主力 ${esc(t.lead.name)}` : ""}</span></div>
@@ -328,12 +335,10 @@ function viewFcn() {
   };
   list.sort(sorts[S.fcnSort]);
   let h = `<div class="card hero" style="margin-top:6px"><b style="font-size:16px">FCN 連結標的</b> <span class="muted">固定清單 ${n} 檔</span>
-    <div class="grid4" style="margin-top:8px">
-      <div class="qbox" style="border-left-color:var(--up)"><b class="up">${up}</b><span>今日上漲</span></div>
-      <div class="qbox" style="border-left-color:var(--down)"><b class="down">${n - up}</b><span>今日下跌</span></div>
-      <div class="qbox" style="border-left-color:var(--amber)"><b style="color:var(--amber)">${below20}</b><span>跌破月線</span></div>
-      <div class="qbox" style="border-left-color:var(--violet)"><b style="color:var(--violet)">${deep}</b><span>距高點≥30%</span></div>
-    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px"><span class="up">▲ 上漲 <b class="num">${up}</b></span><span class="down">下跌 <b class="num">${n - up}</b> ▼</span></div>
+    <div class="dist"><i style="flex:${up};background:var(--up)"></i><i style="flex:${n - up};background:var(--down)"></i></div>
+    <div class="meter"><span>跌破月線</span><div class="bar"><i style="width:${below20 / n * 100}%;background:var(--amber)"></i></div><b class="num">${below20}<small>/${n}</small></b></div>
+    <div class="meter"><span>距高點 ≥30%</span><div class="bar"><i style="width:${deep / n * 100}%;background:var(--violet)"></i></div><b class="num">${deep}<small>/${n}</small></b></div>
     <div class="muted" style="margin-top:8px">平均今日 <span class="${cls(avg(list, "chg1d"))}">${pct(avg(list, "chg1d"), 2)}</span> · 近一週 <span class="${cls(avg(list, "chg5d"))}">${pct(avg(list, "chg5d"))}</span></div>
   </div>`;
   h += chips("fcnSort", S.fcnSort, [["chg1d", "今日漲跌"], ["chg5d", "近一週"], ["fromHigh", "距高點最深"], ["flow", "資金流入"], ["rsi", "RSI 最低"], ["name", "代號"]]);
@@ -470,6 +475,10 @@ function detail(s, d) {
     <div><span>ROE</span><span>${ratio(i.returnOnEquity)}</span></div><div><span>營收成長</span><span class="${cls(i.revenueGrowth)}">${ratio(i.revenueGrowth)}</span></div>
     <div><span>RSI(14)</span><span>${num(s.rsi, 0)}</span></div><div><span>趨勢</span><span>${esc(s.trend)}</span></div>
   </div>`;
+  h += `<details class="note"><summary>本益比怎麼算？ ▾</summary>
+    本益比＝現價 ÷ 過去四季 EPS 合計${i.trailingEps ? `（${num(s.price)} ÷ ${num(i.trailingEps)}）` : ""}，反映已實現的獲利。<br>
+    預估本益比＝現價 ÷ 分析師對未來一年 EPS 的平均預估${i.forwardEps ? `（${num(s.price)} ÷ ${num(i.forwardEps)}）` : ""}。預估本益比明顯低於本益比，代表市場預期獲利成長。<br>
+    數字來自 Yahoo Finance，以當地貨幣計，價格為最近收盤。</details>`;
   if (i.sector) h += `<p class="note">${esc(i.sector)} / ${esc(i.industry || "")}</p>`;
   const q = d.quarterly, a = d.annual, fin = q && q.revenue ? q : a;
   if (fin && fin.revenue) {
@@ -507,7 +516,7 @@ function detail(s, d) {
       ${d.ratings.map((r) => `<tr><td>${esc(r.date)}</td><td>${esc(r.Firm)}</td><td>${esc(r.FromGrade ? r.FromGrade + "→" : "")}${esc(r.ToGrade)}</td><td>${esc({ up: "調升", down: "調降", main: "維持", init: "首評", reit: "重申" }[r.Action] || r.Action)}</td></tr>`).join("")}</table></div>`;
   }
   if (d.news && d.news.length) {
-    h += `<h3>最新新聞</h3><div class="news">${d.news.map((n) => `<a href="${esc(n.url || "#")}" target="_blank" rel="noopener">${esc(n.title)}<small>${esc(n.publisher || "")} ${esc(String(n.time || "").slice(0, 10))}</small></a>`).join("")}</div>`;
+    h += `<h3>最新新聞</h3><div class="news">${d.news.map((n) => `<a href="${esc(n.url || "#")}" target="_blank" rel="noopener">${n.titleZh ? `${esc(n.titleZh)}<span class="en">${esc(n.title)}</span>` : esc(n.title)}<small>${esc(n.publisher || "")} ${esc(String(n.time || "").slice(0, 10))}</small></a>`).join("")}</div>`;
   }
   h += `<p class="note">資料更新：${esc(d.updated || "")}。來源 Yahoo Finance，可能延遲或有誤；資金為量價推估。下單前請以券商報價為準。</p>`;
   return h;
@@ -525,15 +534,15 @@ function barChart(periods, vals, w = 340, h = 120) {
 }
 
 /* ---------- 題材頁 ---------- */
-function openTheme(name) {
-  const t = themeFlows(0, "ALL").find((x) => x.name === name);
+function openTheme(name, mkt = "ALL") {
+  const t = themeFlows(0, mkt).find((x) => x.name === name);
   if (!t) return;
   S.current = null;
-  showSheet("t/" + name);
+  showSheet("t/" + name + (mkt !== "ALL" ? "/" + mkt : ""));
   $("#starBtn").hidden = true;
   const mem = [...t.mem].sort((a, b) => (b.flow5d ?? -1e9) - (a.flow5d ?? -1e9));
   const q = QUAD[t.quad];
-  $("#sheetBody").innerHTML = `<div class="muted">題材</div><div style="font-size:21px;font-weight:800">${esc(t.name)} <span class="badge" style="background:${q.c}22;color:${q.c}">${q.n}</span></div>
+  $("#sheetBody").innerHTML = `<div class="muted">題材${mkt !== "ALL" ? " · 只看" + MK[mkt] : " · 美日港"}</div><div style="font-size:21px;font-weight:800">${esc(t.name)} <span class="badge" style="background:${q.c}22;color:${q.c}">${q.n}</span></div>
     <div class="grid4" style="margin-top:10px">
       <div class="tile"><div class="n">今日</div><div class="v ${cls(t.chg1d)}" style="font-size:14px">${pct(t.chg1d)}</div></div>
       <div class="tile"><div class="n">近一週</div><div class="v ${cls(t.chg5d)}" style="font-size:14px">${pct(t.chg5d)}</div></div>
@@ -574,17 +583,10 @@ document.addEventListener("click", async (e) => {
   const act = e.target.closest("[data-act]");
   if (act) {
     if (act.dataset.act === "play") togglePlay();
-    if (act.dataset.act === "share") {
-      const text = shareText();
-      try {
-        if (navigator.share) await navigator.share({ text });
-        else { await navigator.clipboard.writeText(text); toast("已複製盤面摘要"); }
-      } catch (_) { /* 使用者取消分享 */ }
-    }
     return;
   }
   const th = e.target.closest("[data-theme]");
-  if (th) { $("#search").value = ""; openTheme(th.dataset.theme); return; }
+  if (th) { $("#search").value = ""; openTheme(th.dataset.theme, th.dataset.mkt || "ALL"); return; }
   const row = e.target.closest("[data-sym]");
   if (row) { $("#search").value = ""; openStock(row.dataset.sym); }
 });

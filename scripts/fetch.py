@@ -327,6 +327,31 @@ def financial_table(df: pd.DataFrame):
     return out
 
 
+# ---------------------------------------------------------------- 新聞標題中譯（有快取）
+TRANS_PATH = os.path.join(DATA, "translations.json")
+TRANS = {}
+_translator = None
+
+
+def zh(text):
+    """把英文新聞標題翻成繁體中文；失敗就回傳 None（前端只顯示原文）。"""
+    global _translator
+    if not text:
+        return None
+    if text in TRANS:
+        return TRANS[text]
+    try:
+        if _translator is None:
+            from deep_translator import GoogleTranslator
+            _translator = GoogleTranslator(source="auto", target="zh-TW")
+        out = _translator.translate(text)
+        TRANS[text] = out
+        return out
+    except Exception as e:  # noqa: BLE001
+        print(f"  ! 翻譯失敗: {type(e).__name__}")
+        return None
+
+
 def news_items(t):
     items = []
     for n in (t.news or [])[:8]:
@@ -339,7 +364,10 @@ def news_items(t):
             "time": c.get("pubDate") or c.get("providerPublishTime"),
             "url": url,
         })
-    return [i for i in items if i["title"]]
+    items = [i for i in items if i["title"]]
+    for i in items:
+        i["titleZh"] = zh(i["title"])
+    return items
 
 
 def details_for(sym, frame):
@@ -451,6 +479,9 @@ def main():
     ap.add_argument("--only", nargs="*", help="只抓指定代號的個股詳細資料")
     args = ap.parse_args()
     os.makedirs(DETAILS, exist_ok=True)
+    if os.path.exists(TRANS_PATH):
+        with open(TRANS_PATH, encoding="utf-8") as f:
+            TRANS.update(json.load(f))
 
     started = time.time()
     frames = download(list(INDICES) + list(STOCKS))
@@ -498,6 +529,7 @@ def main():
     market["updated"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
 
     write_json(summary_path, summaries)
+    write_json(TRANS_PATH, dict(list(TRANS.items())[-4000:]))
     write_json(os.path.join(DATA, "market.json"), market)
     print(f"完成，用時 {time.time() - started:.0f} 秒；{len(market['stocks'])} 檔個股、{len(market['indices'])} 項指標。")
 

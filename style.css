@@ -62,9 +62,6 @@ h3 { font-size: 13px; margin: 16px 2px 6px; color: var(--muted); font-weight: 60
 .tile .n { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile .v { font-size: 16px; font-weight: 700; }
 .tile .c { font-size: 12px; }
-.qbox { border-radius: 12px; padding: 8px 6px; text-align: center; background: var(--card); border: 1px solid var(--line); border-left-width: 3px; }
-.qbox b { display: block; font-size: 22px; line-height: 1.2; }
-.qbox span { font-size: 11px; color: var(--muted); }
 
 .badge { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
 .badge.bull { background: rgba(255,77,94,.15); color: var(--up); }
@@ -158,3 +155,14 @@ th { color: var(--muted); font-weight: normal; }
 .rng { display: flex; gap: 4px; }
 .rng button { font-size: 12px; padding: 2px 9px; border-radius: 8px; color: var(--muted); }
 .rng button.on { background: var(--card2); color: var(--cyan); }
+.dist { display: flex; gap: 3px; height: 10px; border-radius: 5px; overflow: hidden; margin: 6px 0; }
+.dist i { display: block; min-width: 4px; }
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 13px; margin-top: 4px; }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.legend i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.legend b { margin-left: auto; } .legend small { color: var(--muted); width: 32px; text-align: right; }
+.meter { display: grid; grid-template-columns: 88px 1fr 52px; align-items: center; gap: 10px; font-size: 13px; margin-top: 8px; }
+.meter .bar { margin: 0; height: 6px; }
+.meter b { text-align: right; } .meter small { color: var(--muted); font-weight: normal; }
+.news a .en { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+details.note summary { color: var(--cyan); }
