@@ -152,8 +152,26 @@ def rank_pct(values):
 
 
 # ---------------------------------------------------------------- market overview
+def money_flow(df, fx, n=30):
+    """量價推估資金流（百萬美元/日）：成交金額 × 漲跌強度（以 ±2% 為滿檔）。
+    美日港沒有每日公布的法人買賣超，這是用成交量與價格推估的資金方向。"""
+    df = df.dropna(subset=["Close"])
+    if "Volume" not in df or len(df) < n + 1:
+        return None
+    c, v = df["Close"], df["Volume"].fillna(0)
+    ret = c.pct_change()
+    flow = (c * v * fx / 1e6) * (ret / 0.02).clip(-1, 1)
+    tail = flow.tail(n)
+    return {"flows": [round(float(x), 1) for x in tail.fillna(0)],
+            "flowDates": [x.strftime("%Y-%m-%d") for x in tail.index],
+            "turnover5": float((c * v * fx / 1e6).tail(5).sum())}
+
+
 def build_market(frames):
     stocks, indices = [], []
+    jpy = frames.get("JPY=X")
+    fx = {"US": 1.0, "HK": 1 / 7.8,
+          "JP": 1 / float(jpy["Close"].dropna().iloc[-1]) if jpy is not None else 1 / 150}
     for sym, (grp, name) in INDICES.items():
         ind = frames.get(sym) is not None and indicators(frames[sym])
         if ind:
@@ -162,8 +180,13 @@ def build_market(frames):
     for sym, (mkt, name) in STOCKS.items():
         ind = frames.get(sym) is not None and indicators(frames[sym])
         if ind:
+            mf = money_flow(frames[sym], fx[mkt]) or {}
+            if mf:
+                mf["flow1d"] = mf["flows"][-1]
+                mf["flow5d"] = round(sum(mf["flows"][-5:]), 1)
+                mf["flow20d"] = round(sum(mf["flows"][-20:]), 1)
             stocks.append({"symbol": sym, "market": mkt, "name": name, "currency": CURRENCY[mkt],
-                           "fcn": sym in FCN, **ind})
+                           "fcn": sym in FCN, **ind, **mf})
 
     # 熱門度：量能放大 + 漲跌幅絕對值 + 成交金額
     hot = {}
@@ -236,7 +259,17 @@ def build_market(frames):
             "view": "偏多" if score >= 3 else "中性偏多" if score >= 1 else "偏空" if score <= -3 else "中性偏空" if score <= -1 else "中性",
             "breadth20": b20, "breadth60": b60, "up": up, "total": len(rows), "notes": notes,
         }
-    return {"indices": indices, "stocks": stocks, "hot": hot, "themes": themes, "markets": markets}
+    # 市場情緒 0（恐慌）～100（貪婪）：市場廣度、RSI、VIX、漲跌家數
+    all_rsi = [x["rsi"] for x in stocks if x.get("rsi")]
+    b20 = sum(1 for x in stocks if x.get("ma20") and x["price"] > x["ma20"]) / max(len(stocks), 1) * 100
+    upr = sum(1 for x in stocks if (x.get("chg1d") or 0) > 0) / max(len(stocks), 1) * 100
+    rsi_avg = sum(all_rsi) / len(all_rsi) if all_rsi else 50
+    vix_s = max(0, min(100, (35 - vix["price"]) / 23 * 100)) if vix else 50
+    sentiment = round(0.35 * b20 + 0.25 * (rsi_avg - 20) / 60 * 100 + 0.25 * vix_s + 0.15 * upr)
+    sentiment = max(0, min(100, sentiment))
+    return {"indices": indices, "stocks": stocks, "hot": hot, "themes": themes, "markets": markets,
+            "sentiment": {"score": sentiment, "breadth20": b20, "upRatio": upr, "rsi": rsi_avg,
+                          "label": "極度恐慌" if sentiment < 20 else "恐慌" if sentiment < 40 else "中性" if sentiment <= 60 else "樂觀" if sentiment <= 80 else "極度樂觀"}}
 
 
 def fmt(x):
@@ -313,8 +346,9 @@ def details_for(sym, frame):
     t = yf.Ticker(sym)
     d = {"symbol": sym, "market": STOCKS[sym][0], "name": STOCKS[sym][1]}
     if frame is not None:
-        c = frame["Close"].dropna().tail(260)
-        d["history"] = {"d": [x.strftime("%Y-%m-%d") for x in c.index], "c": [round(float(x), 4) for x in c]}
+        f = frame.dropna(subset=["Close"]).tail(260)
+        d["history"] = {"d": [x.strftime("%Y-%m-%d") for x in f.index], "c": [round(float(x), 4) for x in f["Close"]],
+                        "v": [int(x) if not pd.isna(x) else 0 for x in f["Volume"]] if "Volume" in f else []}
 
     info = safe(lambda: t.info, {}) or {}
     d["info"] = {k: info.get(k) for k in INFO_KEYS if info.get(k) is not None}
