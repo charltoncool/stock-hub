@@ -1,4 +1,4 @@
-/* 複委託提詞器 · 設計：王崇禮
+/* 海外雷達 · 設計：王崇禮
    讀取 data/*.json 並顯示。純前端，無外部套件。 */
 "use strict";
 
@@ -184,7 +184,7 @@ function viewToday() {
   h += `<p class="note">多空判斷為均線、市場廣度與 RSI 的規則式訊號，僅供研究參考，不構成投資建議。</p>`;
   return h + footer();
 }
-const footer = () => `<div class="footer">複委託提詞器 · 設計 <b>王崇禮</b></div>`;
+const footer = () => `<div class="footer">海外雷達 · 設計 <b>王崇禮</b></div>`;
 
 /* ---------- 資金（泡泡圖） ---------- */
 function bubbleChart(list) {

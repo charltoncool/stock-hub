@@ -1,7 +1,7 @@
 {
-  "name": "複委託提詞器",
-  "short_name": "複委託",
-  "description": "美日港股熱門、題材、籌碼、財報與趨勢整理",
+  "name": "海外雷達",
+  "short_name": "海外雷達",
+  "description": "美日港股熱門、題材資金、籌碼與財報雷達",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

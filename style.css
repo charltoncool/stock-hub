@@ -23,10 +23,17 @@ a { color: var(--cyan); text-decoration: none; }
 .top { position: sticky; top: 0; z-index: 10; padding: calc(env(safe-area-inset-top, 0px) + 8px) 14px 8px;
   background: rgba(7,11,20,.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 .brand { display: flex; justify-content: space-between; align-items: center; }
-.logo { display: flex; align-items: center; gap: 7px; }
-.logo i { width: 10px; height: 10px; border-radius: 3px; background: linear-gradient(135deg, var(--cyan), var(--violet)); box-shadow: 0 0 10px var(--cyan); }
-.logo strong { font-size: 17px; letter-spacing: .02em; }
-.logo small { color: var(--muted); font-size: 11px; }
+.brand #updated { align-self: flex-end; margin-bottom: 2px; }
+.logo { display: flex; align-items: center; gap: 10px; }
+.radar { width: 40px; height: 40px; flex: none; filter: drop-shadow(0 0 8px rgba(56,189,248,.45)); }
+.radar .sweep { transform-origin: 20px 20px; animation: sweep 4s linear infinite; }
+@keyframes sweep { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .radar .sweep { animation: none; } }
+.title { display: flex; flex-direction: column; line-height: 1.15; }
+.title strong { font-size: 26px; font-weight: 900; letter-spacing: .12em;
+  background: linear-gradient(100deg, #ffffff 0%, #9be3ff 45%, #a78bfa 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-shadow: 0 0 24px rgba(56,189,248,.25); }
+.title small { font-size: 11px; color: var(--muted); letter-spacing: .08em; margin-top: 3px; }
 .ticker { display: flex; gap: 14px; overflow-x: auto; font-size: 12px; margin: 6px 0 8px; scrollbar-width: none; white-space: nowrap; }
 .ticker::-webkit-scrollbar { display: none; }
 .ticker span b { color: var(--muted); font-weight: normal; margin-right: 4px; }
