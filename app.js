@@ -4,7 +4,7 @@
 
 const S = {
   data: null, bySym: {}, themeOf: {}, tab: "today", market: "ALL",
-  rank: "hot", fcnSort: "chg1d", todayMkt: "US", flowDay: 0, flowDays: 0, playing: null, range: 120,
+  rank: "hot", fcnSort: "chg1d", todayMkt: "US", dca: null, dcaKind: "div", dcaSort: "score", dcaAmt: 10000, flowDay: 0, flowDays: 0, playing: null, range: 120,
   watch: JSON.parse(localStorage.getItem("watch") || "[]"),
   current: null, history: null,
 };
@@ -79,6 +79,7 @@ async function load() {
   S.flowDays = lens.length ? Math.max(0, Math.min(15, ...lens)) : 0;
   const hash = decodeURIComponent(location.hash.slice(1));
   if (hash.startsWith("s/")) openStock(hash.slice(2));
+  else if (hash.startsWith("d/")) { S.tab = "dca"; loadDca().then(() => S.dca && openDca(hash.slice(2))); }
   else if (hash.startsWith("t/")) { const [n, mk] = hash.slice(2).split("/"); openTheme(n, mk || "ALL"); }
   render();
 }
@@ -351,6 +352,104 @@ function viewFcn() {
   return h + footer();
 }
 
+/* ---------- 定期定額（美股） ---------- */
+const DCA_KIND = { div: "穩健配息", growth: "產業成長", etf: "核心 ETF" };
+async function loadDca() {
+  if (S.dca || S.dcaLoading) return;
+  S.dcaLoading = true;
+  try { const r = await fetch("data/dca.json", { cache: "no-cache" }); if (r.ok) S.dca = await r.json(); } catch (_) { /* 離線 */ }
+  S.dcaLoading = false;
+  if (S.tab === "dca") render();
+}
+const twd = (x) => (x == null ? "—" : x >= 1e4 ? (x / 1e4).toFixed(x >= 1e6 ? 0 : 1) + " 萬" : Math.round(x).toLocaleString());
+function dcaCurve(c, w = 300, h = 90, scale = 1) {
+  if (!c || c.length < 2) return "";
+  const max = Math.max(...c.map((x) => Math.max(x.val, x.inv))) * scale || 1;
+  const X = (i) => (i / (c.length - 1)) * w, Y = (v) => h - 4 - (v * scale / max) * (h - 10);
+  const val = c.map((x, i) => `${X(i).toFixed(1)},${Y(x.val).toFixed(1)}`).join(" ");
+  const inv = c.map((x, i) => `${X(i).toFixed(1)},${Y(x.inv).toFixed(1)}`).join(" ");
+  const up = c[c.length - 1].val >= c[c.length - 1].inv, col = up ? "#ff4d5e" : "#22c55e";
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" preserveAspectRatio="none" style="display:block">
+    <defs><linearGradient id="dg${up ? 1 : 0}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".3"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+    <polygon fill="url(#dg${up ? 1 : 0})" points="0,${h} ${val} ${w},${h}"/>
+    <polyline fill="none" stroke="#7f8aa3" stroke-dasharray="3 3" stroke-width="1.2" points="${inv}"/>
+    <polyline fill="none" stroke="${col}" stroke-width="2" points="${val}"/></svg>`;
+}
+function scoreRing(sc) {
+  if (sc == null) return `<div class="ring"><b>—</b></div>`;
+  const r = 18, C = 2 * Math.PI * r, col = sc >= 70 ? "#38bdf8" : sc >= 45 ? "#a78bfa" : "#7f8aa3";
+  return `<div class="ring"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="${r}" fill="none" stroke="rgba(127,138,163,.2)" stroke-width="4"/>
+    <circle cx="22" cy="22" r="${r}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(sc / 100) * C} ${C}" transform="rotate(-90 22 22)"/></svg><b>${sc}</b></div>`;
+}
+function dcaMetrics(x) {
+  const b = x.backtest || {}, d = x.div || {}, g = x.growth || {};
+  const m = [];
+  if (x.kind === "div") m.push(["股息連增", d.growthYears != null ? d.growthYears + " 年" : "無資料"], ["殖利率", d.yield != null ? num(d.yield, 2) + "%" : "無資料"], ["配息率", d.payout != null ? ratio(d.payout, 0) : "無資料"]);
+  if (x.kind === "growth") m.push(["營收年增", g.revCagr != null ? pct(g.revCagr) : "無資料"], ["EPS 年增", g.epsCagr != null ? pct(g.epsCagr) : "無資料"], ["毛利率", g.gmLast != null ? `${g.gmLast.toFixed(0)}%${g.gmFirst != null ? (g.gmLast >= g.gmFirst ? " ↑" : " ↓") : ""}` : "無資料"]);
+  if (x.kind === "etf") m.push(["殖利率", d.yield != null ? num(d.yield, 2) + "%" : "無資料"], ["年化波動", b.vol != null ? b.vol.toFixed(0) + "%" : "無資料"]);
+  m.push(["最大回檔", b.maxDD != null ? pct(b.maxDD, 0) : "無資料"]);
+  return m;
+}
+function viewDca() {
+  if (!S.dca) { loadDca(); return `<p class="loading">${S.dcaLoading ? "載入中…" : "定期定額資料準備中，下次更新後就會出現。"}</p>` + footer(); }
+  const amt = S.dcaAmt, scale = amt / S.dca.monthly;
+  const sorts = {
+    score: (a, b) => (b.score ?? -1) - (a.score ?? -1), ret: (a, b) => (b.backtest?.ret ?? -999) - (a.backtest?.ret ?? -999),
+    irr: (a, b) => (b.backtest?.irr ?? -999) - (a.backtest?.irr ?? -999), dd: (a, b) => (b.backtest?.maxDD ?? -999) - (a.backtest?.maxDD ?? -999),
+  };
+  const list = S.dca.items.filter((x) => x.kind === S.dcaKind).sort(sorts[S.dcaSort]);
+  let h = `<div class="card hero" style="margin-top:6px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">美股定期定額篩選</b>
+      <div class="rng" data-chips="dcaAmt">${[3000, 5000, 10000, 30000].map((v) => `<button data-v="${v}" class="${amt === v ? "on" : ""}">${v >= 1e4 ? v / 1e4 + "萬" : v / 1e3 + "千"}</button>`).join("")}</div></div>
+    <div class="muted" style="margin-top:4px">試算：過去 5 年每月扣款新台幣 ${amt.toLocaleString()} 元，含匯率變動與股息再投入，不含手續費。</div>
+  </div>`;
+  h += `<div class="seg" data-segk="dcaKind">${Object.entries(DCA_KIND).map(([k, l]) => `<button data-v="${k}" class="${S.dcaKind === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
+  h += chips("dcaSort", S.dcaSort, [["score", "篩選分數"], ["ret", "5年總報酬"], ["irr", "年化報酬"], ["dd", "回檔最小"]]);
+  h += list.map((x, i) => {
+    const b = x.backtest;
+    return `<div class="card dca" data-dca="${esc(x.symbol)}">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="rk">${i + 1}</div>
+        <div style="flex:1;min-width:0"><b style="font-size:16px">${esc(x.name)}</b> <span class="muted">${esc(x.symbol)}</span>${S.bySym[x.symbol]?.fcn ? '<span class="tag fcn">FCN</span>' : ""}
+          <div class="mchips">${dcaMetrics(x).map(([k, v]) => `<span>${k} <b class="${v === "無資料" ? "muted" : ""}">${v}</b></span>`).join("")}</div></div>
+        ${scoreRing(x.score)}
+      </div>
+      ${b ? `<div class="bt">
+        <div>投入 <b>${twd(b.invested * scale)}</b></div><div>現值 <b class="${cls(b.ret)}">${twd(b.value * scale)}</b></div>
+        <div>報酬 <b class="${cls(b.ret)}">${pct(b.ret, 0)}</b></div><div>年化 <b class="${cls(b.irr)}">${pct(b.irr)}</b></div></div>
+        ${dcaCurve(b.curve)}` : `<p class="muted">歷史資料不足 5 年，無法回測</p>`}
+    </div>`;
+  }).join("");
+  h += `<p class="note">篩選分數是依「${S.dcaKind === "div" ? "股息連續成長年數、殖利率、配息率、自由現金流、波動度、回測年化" : S.dcaKind === "growth" ? "營收與 EPS 年複合成長、毛利率趨勢、回測年化、最大回檔" : "回測年化、最大回檔、波動度、殖利率"}」計算的規則分數（0–100），缺資料的項目不計分。過去績效不代表未來，僅供研究，不構成投資建議。資料更新：${esc((S.dca.updated || "").slice(0, 10))}</p>`;
+  return h + footer();
+}
+function openDca(sym) {
+  const x = S.dca.items.find((i) => i.symbol === sym);
+  if (!x) return;
+  S.current = null; showSheet("d/" + sym); $("#starBtn").hidden = true;
+  const b = x.backtest, d = x.div || {}, g = x.growth || {}, scale = S.dcaAmt / S.dca.monthly;
+  let h = `<div class="muted">定期定額 · ${DCA_KIND[x.kind]} · ${esc(x.symbol)}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:21px;font-weight:800">${esc(x.name)}</div>${scoreRing(x.score)}</div>`;
+  if (b) h += `<div class="card" style="margin-top:8px"><div class="muted">每月 ${S.dcaAmt.toLocaleString()} 元 · ${b.months} 期 · ${esc(b.curve[0].d)} 起</div>
+      <div class="bt" style="margin-top:6px"><div>投入 <b>${twd(b.invested * scale)}</b></div><div>現值 <b class="${cls(b.ret)}">${twd(b.value * scale)}</b></div><div>報酬 <b class="${cls(b.ret)}">${pct(b.ret, 1)}</b></div><div>年化 <b class="${cls(b.irr)}">${pct(b.irr)}</b></div></div>
+      ${dcaCurve(b.curve, 340, 150)}<div class="muted"><span style="color:#7f8aa3">┄ 累計投入</span>　— 帳戶市值</div>
+      <div class="kv" style="margin-top:8px"><div><span>股價最大回檔</span><span class="down">${pct(b.maxDD)}</span></div><div><span>帳戶最大回檔</span><span class="down">${pct(b.portDD)}</span></div>
+      <div><span>年化波動度</span><span>${b.vol != null ? b.vol.toFixed(1) + "%" : "—"}</span></div><div><span>最新價（美元）</span><span>${num(x.price)}</span></div></div></div>`;
+  h += `<h3>股息</h3><div class="kv"><div><span>殖利率</span><span>${d.yield != null ? num(d.yield, 2) + "%" : "無資料"}</span></div><div><span>配息率</span><span>${d.payout != null ? ratio(d.payout, 0) : "無資料"}</span></div>
+    <div><span>連續成長</span><span>${d.growthYears != null ? d.growthYears + " 年" : "無資料"}</span></div><div><span>5 年股息年增</span><span>${pct(d.divCagr5)}</span></div></div>`;
+  if (d.annual && d.annual.length) h += `<div class="muted" style="margin-top:8px">每年配息（美元／股）</div>` + barChart(d.annual.map((a) => String(a.y)), d.annual.map((a) => a.v), 340, 120, (v) => v.toFixed(2), (p) => p);
+  if (x.kind !== "etf") {
+    h += `<h3>成長</h3><div class="kv"><div><span>營收年複合成長</span><span class="${cls(g.revCagr)}">${pct(g.revCagr)}</span></div><div><span>EPS 年複合成長</span><span class="${cls(g.epsCagr)}">${pct(g.epsCagr)}</span></div>
+      <div><span>毛利率</span><span>${g.gmFirst != null ? `${g.gmFirst.toFixed(0)}% → ${g.gmLast.toFixed(0)}%` : "無資料"}</span></div><div><span>自由現金流</span><span>${big(g.fcf)}</span></div>
+      <div><span>負債權益比</span><span>${g.debtToEquity != null ? num(g.debtToEquity, 0) + "%" : "—"}</span></div><div><span>ROE</span><span>${ratio(g.roe)}</span></div></div>`;
+    if (g.revenue) h += `<div class="card scroll-x" style="margin-top:8px"><table><tr><th>年度</th>${g.years.map((y) => `<th>${y}</th>`).join("")}</tr>
+      <tr><td>營收</td>${g.revenue.map((v) => `<td>${big(v)}</td>`).join("")}</tr>${g.eps ? `<tr><td>EPS</td>${g.eps.map((v) => `<td>${num(v)}</td>`).join("")}</tr>` : ""}</table></div>`;
+  }
+  if (S.bySym[x.symbol]) h += `<button class="btn" data-sym="${esc(x.symbol)}">看個股完整資料 ›</button>`;
+  h += `<p class="note">回測以含息調整價計（股息再投入），每月第一個交易日依當日匯率換匯買進，現值以最新匯率換回台幣；不含手續費與稅。過去績效不代表未來。</p>`;
+  $("#sheetBody").innerHTML = h;
+}
+
 /* ---------- 自選 ---------- */
 function viewWatch() {
   const ws = S.watch.map((w) => S.bySym[w]).filter(Boolean).sort((a, b) => (b.chg1d ?? -999) - (a.chg1d ?? -999));
@@ -358,7 +457,7 @@ function viewWatch() {
   return `<h2><span class="t">我的自選</span><small>${ws.length} 檔 · 依今日漲跌</small></h2><div class="card">${ws.map((s) => stockRow(s, `<span class="${cls(s.chg5d)}">週 ${pct(s.chg5d)}</span>`)).join("")}</div>` + footer();
 }
 
-const VIEWS = { today: viewToday, flow: viewFlow, rank: viewRank, fcn: viewFcn, watch: viewWatch };
+const VIEWS = { today: viewToday, flow: viewFlow, rank: viewRank, dca: viewDca, fcn: viewFcn, watch: viewWatch };
 function render() {
   if (!S.data) return;
   $("#marketFilter").hidden = !["flow", "rank"].includes(S.tab);
@@ -522,14 +621,14 @@ function detail(s, d) {
   return h;
 }
 
-function barChart(periods, vals, w = 340, h = 120) {
+function barChart(periods, vals, w = 340, h = 120, fmt = (v) => big(v).replace(" ", ""), lab = (p) => p.slice(2, 7)) {
   if (!vals || !vals.some((v) => v != null)) return "";
   const max = Math.max(...vals.map((v) => Math.abs(v || 0))) || 1, bw = (w / vals.length) * 0.6;
   return `<svg viewBox="0 0 ${w} ${h}" width="100%"><defs><linearGradient id="bg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa" stop-opacity=".6"/></linearGradient></defs>${vals.map((v, i) => {
     const bh = (Math.abs(v || 0) / max) * (h - 30), x = (i + 0.2) * (w / vals.length);
     return `<rect x="${x}" y="${h - 16 - bh}" width="${bw}" height="${bh}" rx="3" fill="${v < 0 ? "var(--down)" : "url(#bg)"}"/>
-      <text x="${x + bw / 2}" y="${h - 3}" fill="#7f8aa3" font-size="9" text-anchor="middle">${periods[i].slice(2, 7)}</text>
-      <text x="${x + bw / 2}" y="${h - 19 - bh}" fill="#e8eefc" font-size="9" text-anchor="middle">${big(v).replace(" ", "")}</text>`;
+      <text x="${x + bw / 2}" y="${h - 3}" fill="#7f8aa3" font-size="9" text-anchor="middle">${lab(periods[i])}</text>
+      <text x="${x + bw / 2}" y="${h - 19 - bh}" fill="#e8eefc" font-size="9" text-anchor="middle">${fmt(v)}</text>`;
   }).join("")}</svg>`;
 }
 
@@ -572,7 +671,11 @@ document.addEventListener("click", async (e) => {
   const mf = e.target.closest("#marketFilter button");
   if (mf) { S.market = mf.dataset.m; render(); return; }
   const ch = e.target.closest("[data-chips] button");
-  if (ch) { S[ch.parentElement.dataset.chips] = ch.dataset.v; render(); return; }
+  if (ch) { const k = ch.parentElement.dataset.chips; S[k] = k === "dcaAmt" ? +ch.dataset.v : ch.dataset.v; render(); return; }
+  const sk = e.target.closest("[data-segk] button");
+  if (sk) { S[sk.parentElement.dataset.segk] = sk.dataset.v; render(); return; }
+  const dc = e.target.closest("[data-dca]");
+  if (dc) { openDca(dc.dataset.dca); return; }
   const rg = e.target.closest("[data-range]");
   if (rg) {
     S.range = +rg.dataset.range;

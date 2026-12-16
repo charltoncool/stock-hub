@@ -103,8 +103,11 @@ def dividend_stats(t, info):
     this_year = dt.date.today().year
     full = yearly[yearly.index < this_year]
     out["annual"] = [{"y": int(y), "v": float(v)} for y, v in full.tail(10).items()]
+    # 以「每年最高單次配息」判斷是否調升，避免配息日跨年造成年度合計忽高忽低
+    per = divs.groupby(divs.index.year).max()
+    per = per[per.index < this_year]
     streak = 0
-    vals = list(full.values)
+    vals = list(per.values)
     for i in range(len(vals) - 1, 0, -1):
         if vals[i] >= vals[i - 1] * 0.999:
             streak += 1
@@ -122,7 +125,6 @@ def growth_stats(t, info):
     inc = safe(lambda: t.income_stmt)
     if isinstance(inc, pd.DataFrame) and not inc.empty:
         cols = sorted(inc.columns)
-        yrs = (cols[-1] - cols[0]).days / 365.25 if len(cols) > 1 else 0
         def row(*names):
             for n in names:
                 if n in inc.index:
@@ -130,14 +132,28 @@ def growth_stats(t, info):
             return None
         rev, eps, gp = row("Total Revenue", "Operating Revenue"), row("Diluted EPS", "Basic EPS"), row("Gross Profit")
         out["years"] = [c.strftime("%Y") for c in cols]
+
+        def span(vals):
+            """第一個與最後一個有值的年度（Yahoo 最舊一年常是空白）。"""
+            idx = [i for i, v in enumerate(vals or []) if v is not None]
+            if len(idx) < 2:
+                return None
+            i, j = idx[0], idx[-1]
+            return i, j, (cols[j] - cols[i]).days / 365.25
         if rev:
             out["revenue"] = rev
-            out["revCagr"] = cagr(rev[0], rev[-1], yrs)
+            sp = span(rev)
+            if sp:
+                out["revCagr"] = cagr(rev[sp[0]], rev[sp[1]], sp[2])
         if eps:
             out["eps"] = eps
-            out["epsCagr"] = cagr(eps[0], eps[-1], yrs)
-        if rev and gp and rev[0] and rev[-1] and gp[0] is not None and gp[-1] is not None:
-            out["gmFirst"], out["gmLast"] = gp[0] / rev[0] * 100, gp[-1] / rev[-1] * 100
+            sp = span(eps)
+            if sp:
+                out["epsCagr"] = cagr(eps[sp[0]], eps[sp[1]], sp[2])
+        if rev and gp:
+            both = [i for i in range(len(cols)) if rev[i] and gp[i] is not None]
+            if len(both) >= 2:
+                out["gmFirst"], out["gmLast"] = gp[both[0]] / rev[both[0]] * 100, gp[both[-1]] / rev[both[-1]] * 100
     out["fcf"] = info.get("freeCashflow")
     out["debtToEquity"] = info.get("debtToEquity")
     out["roe"] = info.get("returnOnEquity")
