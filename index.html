@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="王崇禮">
-  <meta name="theme-color" content="#0f1419">
+  <meta name="theme-color" content="#070b14">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="複委託提詞器">
@@ -17,38 +17,41 @@
 <body>
   <header class="top">
     <div class="brand">
-      <strong>複委託提詞器 <small class="muted" style="font-weight:normal">設計：王崇禮</small></strong>
+      <div class="logo"><i></i><strong>複委託提詞器</strong><small>設計：王崇禮</small></div>
       <span id="updated" class="muted"></span>
     </div>
-    <input id="search" type="search" placeholder="搜尋代號或名稱，例：NVDA、豐田、騰訊" autocomplete="off">
-    <div id="searchResults" class="search-results" hidden></div>
+    <div id="ticker" class="ticker"></div>
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="搜尋股票、代號或題材" autocomplete="off">
+      <div id="searchResults" class="search-results" hidden></div>
+    </div>
     <nav id="marketFilter" class="chips" hidden>
       <button data-m="ALL" class="on">全部</button>
       <button data-m="US">美股</button>
       <button data-m="JP">日股</button>
       <button data-m="HK">港股</button>
-      <button data-m="FCN">FCN 標的</button>
     </nav>
   </header>
 
   <main id="view"><p class="loading">載入資料中…</p></main>
 
   <nav class="tabs" id="tabs">
-    <button data-tab="overview" class="on"><span>📊</span>大盤</button>
-    <button data-tab="hot"><span>🔥</span>熱門</button>
-    <button data-tab="themes"><span>🧩</span>題材</button>
-    <button data-tab="flows"><span>🏦</span>籌碼</button>
-    <button data-tab="earnings"><span>📑</span>財報</button>
+    <button data-tab="today" class="on"><svg viewBox="0 0 24 24"><path d="M4 19V9m5 10V5m5 14v-7m5 7V8"/></svg>今日</button>
+    <button data-tab="flow"><svg viewBox="0 0 24 24"><circle cx="8" cy="14" r="4"/><circle cx="16" cy="8" r="3"/><circle cx="17" cy="17" r="2"/></svg>資金</button>
+    <button data-tab="rank"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h10M5 18h6"/></svg>排行</button>
+    <button data-tab="fcn"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 10h8M8 14h5"/></svg>FCN</button>
+    <button data-tab="watch"><svg viewBox="0 0 24 24"><path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/></svg>自選</button>
   </nav>
 
   <div id="sheet" class="sheet" hidden>
     <div class="sheet-head">
       <button id="sheetClose" aria-label="關閉">‹ 返回</button>
-      <button id="starBtn" class="star" aria-label="加入自選">☆</button>
+      <button id="starBtn" class="star" aria-label="加入自選">☆ 加入自選</button>
     </div>
     <div id="sheetBody"></div>
   </div>
 
+  <div id="toast" class="toast" hidden></div>
   <script src="app.js"></script>
 </body>
 </html>

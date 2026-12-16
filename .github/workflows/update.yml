@@ -17,6 +17,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: read
 
 concurrency:
   group: update
@@ -58,7 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.first.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -67,5 +68,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
+      - id: first
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: 稍候重試部署
+        if: steps.first.outcome == 'failure'
+        run: sleep 30
       - id: deployment
+        if: steps.first.outcome == 'failure'
         uses: actions/deploy-pages@v4
