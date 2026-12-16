@@ -10,6 +10,10 @@ on:
         description: "抓取個股財報/籌碼/新聞（較慢）"
         type: boolean
         default: true
+      translate_only:
+        description: "只翻譯新聞標題"
+        type: boolean
+        default: false
   push:
     branches: [main]
 
@@ -38,7 +42,9 @@ jobs:
       - run: pip install -r scripts/requirements.txt
       - name: 抓取資料
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.details }}" = "false" ]; then
+          if [ "${{ inputs.translate_only }}" = "true" ]; then
+            python scripts/fetch.py --translate-only
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.details }}" = "false" ]; then
             python scripts/fetch.py --no-details
           else
             python scripts/fetch.py
