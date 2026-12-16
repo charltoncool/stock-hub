@@ -10,6 +10,10 @@ on:
         description: "抓取個股財報/籌碼/新聞（較慢）"
         type: boolean
         default: true
+      dca:
+        description: "更新定期定額篩選"
+        type: boolean
+        default: false
       translate_only:
         description: "只翻譯新聞標題"
         type: boolean
@@ -49,6 +53,10 @@ jobs:
           else
             python scripts/fetch.py
           fi
+      - name: 定期定額篩選（每天美股收盤後一次）
+        if: github.event.schedule == '30 22 * * 1-5' || inputs.dca == true
+        run: python scripts/dca.py
+        continue-on-error: true
       - name: 提交資料
         run: |
           git config user.name "github-actions[bot]"
