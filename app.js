@@ -71,14 +71,15 @@ async function load() {
     localStorage.setItem("migrated_v2", "1");
   }
   const t = new Date(S.data.updated);
-  $("#updated").textContent = `資料 ${t.toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })}`;
+  $("#updated").textContent = `${t.toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })}`;
   const tk = ["^GSPC", "^IXIC", "^SOX", "^N225", "^HSI", "HSTECH.HK", "^VIX", "JPY=X"];
   const ib = Object.fromEntries(S.data.indices.map((i) => [i.symbol, i]));
   $("#ticker").innerHTML = tk.filter((k) => ib[k]).map((k) => `<span><b>${esc(ib[k].name.replace(" 恐慌指數", ""))}</b><span class="${cls(ib[k].chg1d)}">${pct(ib[k].chg1d, 2)}</span></span>`).join("");
   const lens = S.data.stocks.filter((s) => s.flows).map((s) => s.flows.length - 6);
   S.flowDays = lens.length ? Math.max(0, Math.min(15, ...lens)) : 0;
   const hash = decodeURIComponent(location.hash.slice(1));
-  if (hash.startsWith("s/")) openStock(hash.slice(2));
+  if (hash === "about") openAbout();
+  else if (hash.startsWith("s/")) openStock(hash.slice(2));
   else if (hash.startsWith("d/")) { S.tab = "dca"; loadDca().then(() => S.dca && openDca(hash.slice(2))); }
   else if (hash.startsWith("t/")) { const [n, mk] = hash.slice(2).split("/"); openTheme(n, mk || "ALL"); }
   render();
@@ -151,7 +152,8 @@ function viewToday() {
   const pill = (s, extra) => `<span class="pill" data-sym="${esc(s.symbol)}">${esc(s.name)} <span class="${extra ? "" : cls(s.chg1d)}">${extra ?? pct(s.chg1d)}</span></span>`;
   const tpill = (t) => `<span class="pill" data-theme="${esc(t.name)}" data-mkt="${m}">${esc(t.name)} <span class="${cls(t.f5)}">${usd(t.f5)}</span></span>`;
   const sc = sen.score;
-  let h = `<div class="card hero" style="margin-top:6px">
+  let h = `<div class="notice" data-act="about">⚠️ 僅供內部業務參考，非投資建議，亦非公司正式研究報告；資料可能延遲或有誤，請以官方資訊為準。<u>完整聲明</u></div>
+  <div class="card hero" style="margin-top:6px">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <b style="font-size:16px">今日重點 <span class="muted">${md(idxDate)}</span></b>
       <div class="rng" data-chips="todayMkt">${["US", "JP", "HK"].map((k) => `<button data-v="${k}" class="${m === k ? "on" : ""}">${MK[k]}</button>`).join("")}</div></div>
@@ -185,7 +187,7 @@ function viewToday() {
   h += `<p class="note">多空判斷為均線、市場廣度與 RSI 的規則式訊號，僅供研究參考，不構成投資建議。</p>`;
   return h + footer();
 }
-const footer = () => `<div class="footer">海外雷達 · 設計 <b>王崇禮</b></div>`;
+const footer = () => `<div class="footer">海外雷達 · 設計 <b>王崇禮</b> · <a href="#about" data-act="about">關於與免責聲明</a></div>`;
 
 /* ---------- 資金（泡泡圖） ---------- */
 function bubbleChart(list) {
@@ -684,6 +686,7 @@ document.addEventListener("click", async (e) => {
     return;
   }
   const act = e.target.closest("[data-act]");
+  if (act && act.dataset.act === "about") { e.preventDefault(); openAbout(); return; }
   if (act) {
     if (act.dataset.act === "play") togglePlay();
     return;
@@ -693,6 +696,23 @@ document.addEventListener("click", async (e) => {
   const row = e.target.closest("[data-sym]");
   if (row) { $("#search").value = ""; openStock(row.dataset.sym); }
 });
+const DISCLAIMER = "本工具僅供內部業務參考，非投資建議，亦非公司正式研究報告。資料可能延遲或有誤，請以官方資訊為準。資料來源：Yahoo Finance、SEC 等，版權屬原資料提供者。新聞僅列標題摘要，請點連結閱讀原文。設計：王崇禮";
+function openAbout() {
+  S.current = null;
+  showSheet("about");
+  $("#starBtn").hidden = true;
+  const upd = S.data ? new Date(S.data.updated).toLocaleString("zh-TW", { hour12: false }) : "—";
+  $("#sheetBody").innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin:6px 0 14px">${document.querySelector(".radar").outerHTML}<div class="title"><strong>海外雷達</strong><small>美・日・港 投資情報 ｜ 設計：王崇禮</small></div></div>
+    <h3>免責聲明</h3><div class="card" style="font-size:14px;line-height:1.8">${esc(DISCLAIMER)}</div>
+    <h3>資料說明</h3><div class="card" style="font-size:13px;line-height:1.8;color:#c7d0e3">
+      <div>・行情、財報、法人持股、分析師評等：Yahoo Finance</div>
+      <div>・美股內部人交易：SEC Form 4（經 Yahoo Finance 彙整）</div>
+      <div>・「資金」為成交金額 × 漲跌推估，非官方法人買賣超</div>
+      <div>・多空判斷、情緒指標、定額篩選分數皆為規則式計算</div>
+      <div>・新聞僅列標題（機器翻譯）與原文連結</div>
+      <div>・更新時間：週一至五台灣 06:30、16:30；最近更新 ${esc(upd)}</div></div>`;
+}
+$("#aboutBtn").onclick = openAbout;
 $("#sheetClose").onclick = closeSheet;
 $("#starBtn").onclick = (e) => {
   e.stopPropagation();

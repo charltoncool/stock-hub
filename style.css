@@ -203,3 +203,15 @@ details.note summary { color: var(--cyan); }
 .tabs button.on svg { opacity: 1; filter: drop-shadow(0 0 6px var(--tc)); }
 .tabs button.on::before { content: ""; position: absolute; top: 0; width: 26px; height: 2px; border-radius: 2px; background: var(--tc); box-shadow: 0 0 8px var(--tc); }
 .tabs button { position: relative; }
+.top-r { display: flex; align-items: center; gap: 8px; align-self: flex-end; }
+.about-btn { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); color: var(--cyan); font-size: 15px; line-height: 1; background: var(--card); }
+.disclaimer { font-size: 12px; line-height: 1.7; color: #d6dcea; margin-top: 18px; text-align: left; padding: 10px 12px; border-radius: 12px;
+  background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.35); }
+.footer a { color: var(--cyan); }
+.notice { margin-top: 8px; padding: 9px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.6; color: #f3e3b5; cursor: pointer;
+  background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.35); }
+.notice u { color: var(--amber); margin-left: 4px; }
+.title small, #updated { white-space: nowrap; }
+.top .title small { font-size: 10.5px; letter-spacing: .04em; }
+#updated { font-size: 11px; }
+.logo { min-width: 0; }
