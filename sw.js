@@ -1,5 +1,5 @@
 // 離線快取：程式檔用快取優先，資料檔用網路優先（離線時顯示上次資料）
-const CACHE = "stock-hub-v9";
+const CACHE = "stock-hub-v10";
 const SHELL = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icons/icon-192.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
@@ -9,7 +9,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
-  const isData = url.pathname.includes("/data/");
+  const isData = url.pathname.includes("/data/") || url.pathname.endsWith("auth.json");
   const network = fetch(e.request).then((r) => {
     if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
     return r;

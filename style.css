@@ -182,3 +182,12 @@ details.note summary { color: var(--cyan); }
 .bt b { display: block; font-size: 15px; color: var(--text); }
 .card.dca { cursor: pointer; }
 .tabs button { font-size: 10.5px; }
+.login { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px;
+  background: radial-gradient(700px 400px at 70% 10%, rgba(167,139,250,.18), transparent 60%), radial-gradient(600px 400px at 10% 90%, rgba(56,189,248,.14), transparent 60%), var(--bg); }
+.login-card { width: 100%; max-width: 340px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.radar.big { width: 84px; height: 84px; margin-bottom: 12px; }
+#loginPw { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 16px; text-align: center; letter-spacing: .2em; }
+#loginPw:focus { outline: none; border-color: rgba(56,189,248,.6); box-shadow: 0 0 0 3px rgba(56,189,248,.15); }
+.btn.primary { color: #fff; border: 0; font-weight: 700; font-size: 16px; padding: 12px; background: linear-gradient(135deg, #38bdf8, #a78bfa); }
+.btn.primary:disabled { opacity: .6; }
+.login-msg { color: var(--up); font-size: 13px; min-height: 18px; margin: 10px 0 0; }

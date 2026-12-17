@@ -6,6 +6,10 @@ on:
     - cron: "30 8 * * 1-5"    # 台灣 16:30（日股、港股收盤後）
   workflow_dispatch:
     inputs:
+      redeploy:
+        description: "只重新部署（換密碼後執行）"
+        type: boolean
+        default: false
       details:
         description: "抓取個股財報/籌碼/新聞（較慢）"
         type: boolean
@@ -33,7 +37,7 @@ concurrency:
 
 jobs:
   fetch:
-    if: github.event_name != 'push'
+    if: github.event_name != 'push' && inputs.redeploy != true
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -79,6 +83,10 @@ jobs:
         with:
           ref: main
       - uses: actions/configure-pages@v5
+      - name: 產生登入密碼設定
+        env:
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
+        run: python3 scripts/make_auth.py auth.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .

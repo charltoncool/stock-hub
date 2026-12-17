@@ -715,4 +715,35 @@ $("#search").addEventListener("input", (e) => {
 });
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-load();
+/* ---------- 登入（防君子用的密碼鎖） ---------- */
+async function pbkdf2(pw, saltHex, iter) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]);
+  const salt = new Uint8Array(saltHex.match(/../g).map((h) => parseInt(h, 16)));
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: iter }, key, 256);
+  return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function gate() {
+  let auth = null;
+  try { const r = await fetch("auth.json", { cache: "no-cache" }); if (r.ok) auth = await r.json(); } catch (_) { /* 沒上鎖 */ }
+  if (!auth || localStorage.getItem("auth") === auth.hash) return load();
+  const box = $("#login");
+  box.hidden = false;
+  $("#loginPw").focus();
+  $("#loginForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = $("#loginBtn"), msg = $("#loginMsg");
+    btn.disabled = true; btn.textContent = "驗證中…"; msg.textContent = "";
+    const h = await pbkdf2($("#loginPw").value.trim(), auth.salt, auth.iter);
+    if (h === auth.hash) {
+      localStorage.setItem("auth", h);
+      box.hidden = true;
+      load();
+    } else {
+      msg.textContent = "密碼不正確，請向轄區主管確認本季密碼";
+      btn.disabled = false; btn.textContent = "登入";
+      $("#loginPw").select();
+    }
+  };
+}
+gate();
