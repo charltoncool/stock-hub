@@ -96,8 +96,9 @@ async function load() {
 }
 
 /* ---------- 版本更新公告：每個版本只跳一次 ---------- */
-const APP_VERSION = "2026.12.18";
+const APP_VERSION = "2026.12.19";
 const CHANGELOG = [
+  ["🫧", "資金輪動改為連續播放", "「資金」頁按 ▶，泡泡會平順移動，並拖著淡色殘影，一眼看出題材在四個象限間怎麼移動。"],
   ["🏦", "新增「機構持股（13F）」", "美股個股頁的籌碼區，可看前十大機構本季加碼或減碼；「排行」也多了「13F 加碼／13F 減碼」。"],
   ["⏱️", "顯示資料更新時間", "上方標題列會顯示最近一次更新的時間（台灣時間），報價更準時。"],
   ["⚠️", "強化目標價警語", "「排行 → 目標價空間」與個股評等旁，加上醒目的金色提醒。"],
@@ -219,38 +220,77 @@ function viewToday() {
 const footer = () => `<div class="footer">海外雷達 · 設計 <b>王崇禮</b> · <a href="#about" data-act="about">關於與免責聲明</a></div>`;
 
 /* ---------- 資金（泡泡圖） ---------- */
-function bubbleChart(list) {
-  const W = 360, H = 380, P = 30;
-  if (!list.length) return `<p class="empty">此市場沒有資料</p>`;
+const BW = 360, BH = 380, BP = 30;
+// 每一天的題材位置；回放時所有天共用同一把尺，泡泡移動才有意義
+function flowFrames() {
+  const key = S.market + "|" + S.flowDays + "|" + S.data.updated;
+  if (S.fc && S.fc.key === key) return S.fc;
+  const raw = [];
+  for (let off = S.flowDays; off >= 0; off--) raw.push(themeFlows(off));
   // 位置用「資金 ÷ 成交金額」標準化，避免大型題材把小題材擠在一起；泡泡大小才代表成交金額
   const px = (t) => (t.turn ? t.f5 / t.turn : 0), py = (t) => (t.turn ? t.accel / (t.turn / 5) : 0);
-  const mx = Math.max(...list.map((t) => Math.abs(px(t)))) * 1.15 || 1;
-  const my = Math.max(...list.map((t) => Math.abs(py(t)))) * 1.15 || 1;
-  const mt = Math.max(...list.map((t) => t.turn)) || 1;
-  const X = (t) => W / 2 + (Math.sign(px(t)) * Math.sqrt(Math.abs(px(t)) / mx)) * (W / 2 - P);
-  const Y = (t) => H / 2 - (Math.sign(py(t)) * Math.sqrt(Math.abs(py(t)) / my)) * (H / 2 - P);
+  const all = raw.flat();
+  const mx = Math.max(...all.map((t) => Math.abs(px(t)))) * 1.1 || 1;
+  const my = Math.max(...all.map((t) => Math.abs(py(t)))) * 1.1 || 1;
+  const mt = Math.max(...all.map((t) => t.turn)) || 1;
+  const X = (v) => BW / 2 + Math.sign(v) * Math.sqrt(Math.min(1, Math.abs(v) / mx)) * (BW / 2 - BP);
+  const Y = (v) => BH / 2 - Math.sign(v) * Math.sqrt(Math.min(1, Math.abs(v) / my)) * (BH / 2 - BP);
+  const frames = raw.map((list) => Object.fromEntries(list.map((t) => [t.name, { name: t.name, x: X(px(t)), y: Y(py(t)), r: 7 + Math.sqrt(t.turn / mt) * 22, f5: t.f5 }])));
+  S.fc = { key, frames };
+  return S.fc;
+}
+// t：0＝最早一天，flowDays＝今天；小數代表兩天之間（線性內插）
+function flowAt(t) {
+  const F = flowFrames().frames, n = F.length - 1;
+  t = Math.max(0, Math.min(n, t));
+  const i = Math.floor(t), j = Math.min(n, i + 1), k = t - i, out = [];
+  for (const name in F[j]) {
+    const p = F[i][name] || F[j][name], q = F[j][name];
+    out.push({ name, x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k, r: p.r + (q.r - p.r) * k, f5: p.f5 + (q.f5 - p.f5) * k });
+  }
+  return out;
+}
+const quadOf = (b) => (b.x >= BW / 2 ? (b.y <= BH / 2 ? "q1" : "q2") : (b.y <= BH / 2 ? "q3" : "q4"));
+function bubbleChart(t, trail) {
+  const list = flowAt(t);
+  if (!list.length) return `<p class="empty">此市場沒有資料</p>`;
+  let g = `<svg viewBox="0 0 ${BW} ${BH}">
+    <defs>${Object.entries(QUAD).map(([k, q]) => `<radialGradient id="g${k}" cx="35%" cy="30%"><stop offset="0" stop-color="${q.c}" stop-opacity=".95"/><stop offset="1" stop-color="${q.c}" stop-opacity=".4"/></radialGradient>`).join("")}</defs>
+    <g stroke="rgba(120,160,220,.08)">${[1, 2, 3, 4, 5, 6, 7].map((i) => `<line x1="${(BW / 8) * i}" y1="0" x2="${(BW / 8) * i}" y2="${BH}"/><line x1="0" y1="${(BH / 8) * i}" x2="${BW}" y2="${(BH / 8) * i}"/>`).join("")}</g>
+    <rect x="${BW / 2}" y="0" width="${BW / 2}" height="${BH / 2}" fill="rgba(255,77,94,.05)"/><rect x="0" y="${BH / 2}" width="${BW / 2}" height="${BH / 2}" fill="rgba(34,197,94,.05)"/>
+    <line x1="${BW / 2}" y1="4" x2="${BW / 2}" y2="${BH - 4}" stroke="rgba(200,220,255,.3)"/>
+    <line x1="4" y1="${BH / 2}" x2="${BW - 4}" y2="${BH / 2}" stroke="rgba(200,220,255,.3)"/>
+    <g font-size="11" fill="#7f8aa3">
+      <text x="${BW - 6}" y="14" text-anchor="end" fill="#ff8a94">加速流入 ▲</text><text x="6" y="14">流出放緩</text>
+      <text x="6" y="${BH - 6}" fill="#4ade80">加速流出 ▼</text><text x="${BW - 6}" y="${BH - 6}" text-anchor="end">流入放緩</text>
+    </g>`;
+  // 殘影：往回 2 天的軌跡，越舊越淡
+  if (trail && t > 0) {
+    const STEPS = 8, back = Math.min(2, t);
+    const past = [];
+    for (let j = STEPS; j >= 1; j--) past.push(Object.fromEntries(flowAt(t - (back * j) / STEPS).map((b) => [b.name, b])));
+    g += `<g pointer-events="none">`;
+    for (const b of list) {
+      const pts = past.map((m) => m[b.name]).filter(Boolean);
+      if (!pts.length) continue;
+      const c = QUAD[quadOf(b)].c;
+      g += `<polyline points="${[...pts, b].map((p) => p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ")}" fill="none" stroke="${c}" stroke-opacity=".28" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
+      pts.forEach((p, j) => { if (j % 2 === 0) g += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(p.r * (0.45 + 0.4 * j / STEPS)).toFixed(1)}" fill="${QUAD[quadOf(p)].c}" fill-opacity="${(0.05 + 0.16 * j / STEPS).toFixed(2)}"/>`; });
+    }
+    g += `</g>`;
+  }
   // 標籤避免重疊：依資金絕對值優先，與已標示的泡泡距離太近就不標（點泡泡仍可看）
   const labelled = new Set(), kept = [];
-  for (const t of [...list].sort((a, b) => Math.abs(b.f5) - Math.abs(a.f5))) {
-    const x = X(t), y = Y(t);
-    if (kept.every(([kx, ky]) => Math.abs(kx - x) > 58 || Math.abs(ky - y) > 26)) { kept.push([x, y]); labelled.add(t.name); }
+  for (const b of [...list].sort((a, c) => Math.abs(c.f5) - Math.abs(a.f5))) {
+    if (kept.every(([kx, ky]) => Math.abs(kx - b.x) > 58 || Math.abs(ky - b.y) > 26)) { kept.push([b.x, b.y]); labelled.add(b.name); }
   }
-  let g = `<svg viewBox="0 0 ${W} ${H}">
-    <defs>${Object.entries(QUAD).map(([k, q]) => `<radialGradient id="g${k}" cx="35%" cy="30%"><stop offset="0" stop-color="${q.c}" stop-opacity=".95"/><stop offset="1" stop-color="${q.c}" stop-opacity=".4"/></radialGradient>`).join("")}</defs>
-    <g stroke="rgba(120,160,220,.08)">${[1, 2, 3, 4, 5, 6, 7].map((i) => `<line x1="${(W / 8) * i}" y1="0" x2="${(W / 8) * i}" y2="${H}"/><line x1="0" y1="${(H / 8) * i}" x2="${W}" y2="${(H / 8) * i}"/>`).join("")}</g>
-    <line x1="${W / 2}" y1="4" x2="${W / 2}" y2="${H - 4}" stroke="rgba(200,220,255,.3)"/>
-    <line x1="4" y1="${H / 2}" x2="${W - 4}" y2="${H / 2}" stroke="rgba(200,220,255,.3)"/>
-    <g font-size="11" fill="#7f8aa3">
-      <text x="${W - 6}" y="14" text-anchor="end" fill="#ff8a94">加速流入 ▲</text><text x="6" y="14">流出放緩</text>
-      <text x="6" y="${H - 6}" fill="#4ade80">加速流出 ▼</text><text x="${W - 6}" y="${H - 6}" text-anchor="end">流入放緩</text>
-    </g>`;
-  for (const t of [...list].sort((a, b) => b.turn - a.turn)) {
-    const r = 7 + Math.sqrt(t.turn / mt) * 22, x = X(t), y = Y(t), q = QUAD[t.quad];
-    const label = t.name.length > 6 ? t.name.slice(0, 6) + "…" : t.name;
-    g += `<g class="bubble" data-theme="${esc(t.name)}" data-mkt="${S.market}" style="transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px)">
-      <circle r="${r.toFixed(1)}" fill="url(#g${t.quad})" stroke="${q.c}" stroke-opacity=".9"/>
-      ${labelled.has(t.name) ? `<text text-anchor="middle" y="-1" font-size="10" fill="#fff" font-weight="600" paint-order="stroke" stroke="rgba(7,11,20,.7)" stroke-width="3">${esc(label)}</text>
-      <text text-anchor="middle" y="10" font-size="9" fill="#fff" paint-order="stroke" stroke="rgba(7,11,20,.7)" stroke-width="3">${usd(t.f5)}</text>` : ""}
+  for (const b of [...list].sort((a, c) => c.r - a.r)) {
+    const qk = quadOf(b), q = QUAD[qk];
+    const label = b.name.length > 6 ? b.name.slice(0, 6) + "…" : b.name;
+    g += `<g class="bubble" data-theme="${esc(b.name)}" data-mkt="${S.market}" transform="translate(${b.x.toFixed(1)},${b.y.toFixed(1)})">
+      <circle r="${b.r.toFixed(1)}" fill="url(#g${qk})" stroke="${q.c}" stroke-opacity=".9"/>
+      ${labelled.has(b.name) ? `<text text-anchor="middle" y="-1" font-size="10" fill="#fff" font-weight="600" paint-order="stroke" stroke="rgba(7,11,20,.7)" stroke-width="3">${esc(label)}</text>
+      <text text-anchor="middle" y="10" font-size="9" fill="#fff" paint-order="stroke" stroke="rgba(7,11,20,.7)" stroke-width="3">${usd(b.f5)}</text>` : ""}
     </g>`;
   }
   return g + `</svg>`;
@@ -276,16 +316,16 @@ function viewFlow() {
   </div>`;
   h += `<div class="card" style="margin-top:10px;padding:8px">
     <div style="display:flex;justify-content:space-between;padding:2px 6px"><b>題材資金輪動</b><span class="muted">泡泡大小＝成交金額</span></div>
-    <div class="bubble-wrap">${bubbleChart(list)}</div>
+    <div class="bubble-wrap" id="bubbleWrap">${bubbleChart(S.flowDays - off, S.trail)}</div>
     <div class="muted" style="display:flex;justify-content:space-between;padding:0 6px"><span>← 資金流出（近5日）</span><span>資金流入 →</span></div>
     ${byF.length ? `<p style="text-align:center;margin:8px 0 2px;font-size:14px">近5日流入最多 <b class="up">${esc(byF[0].name)} ${usd(byF[0].f5)}</b><br>流出最多 <b class="down">${esc(byF[byF.length - 1].name)} ${usd(byF[byF.length - 1].f5)}</b></p>` : ""}
     ${S.flowDays > 0 ? `<div class="replay">
       <button data-act="play" aria-label="播放">${S.playing ? "❚❚" : "▶"}</button>
-      <input id="flowSlider" type="range" min="0" max="${S.flowDays}" value="${S.flowDays - off}">
-      <b style="min-width:72px;text-align:right;font-size:13px">${flowDateLabel(off)}</b>
+      <input id="flowSlider" type="range" min="0" max="${S.flowDays}" step="any" value="${S.flowT ?? S.flowDays - off}">
+      <b id="flowDate" style="min-width:72px;text-align:right;font-size:13px">${flowDateLabel(off)}</b>
     </div>` : ""}
   </div>
-  <p class="note">美日港沒有每日公布的法人買賣超，這裡以「成交金額 × 漲跌強度」推估資金方向（量價推估，美元）。橫軸＝近 5 日淨流入占成交金額比例，縱軸＝今日資金相對前 5 日平均的變化（加速或放緩）。大盤 ETF 不列入。按 ▶ 回放近三週輪動，點泡泡看成分股。</p>`;
+  <p class="note">美日港沒有每日公布的法人買賣超，這裡以「成交金額 × 漲跌強度」推估資金方向（量價推估，美元）。橫軸＝近 5 日淨流入占成交金額比例，縱軸＝今日資金相對前 5 日平均的變化（加速或放緩）。大盤 ETF 不列入。按 ▶ 連續回放近三週輪動，泡泡後方的淡色尾巴是前兩天的移動軌跡；也可拖曳時間軸。點泡泡看成分股。</p>`;
   const mxf = Math.max(...byF.map((t) => Math.abs(t.f5))) || 1;
   h += `<h2><span class="t">題材資金排行</span><small>近5日推估淨流入</small></h2><div class="card">`;
   h += byF.map((t, i) => `<div class="row" data-theme="${esc(t.name)}" data-mkt="${S.market}">
@@ -298,16 +338,38 @@ function viewFlow() {
   return h + `</div>` + footer();
 }
 
-function stopPlay() { if (S.playing) { clearInterval(S.playing); S.playing = null; } }
+function stopPlay() { if (S.playing) { cancelAnimationFrame(S.playing); S.playing = null; } }
+// 連續播放：每天約 0.9 秒，中間位置線性內插；跨過整數天時才重畫下方排行
+function drawFlowFrame(t) {
+  S.flowT = t;
+  const w = $("#bubbleWrap"), sl = $("#flowSlider"), dl = $("#flowDate");
+  if (!w) return;
+  w.innerHTML = bubbleChart(t, true);
+  if (sl) sl.value = t;
+  const day = S.flowDays - Math.round(t);
+  if (dl) dl.textContent = flowDateLabel(day);
+}
 function togglePlay() {
   if (S.playing) { stopPlay(); render(); return; }
-  if (S.flowDay === 0) S.flowDay = S.flowDays;
-  S.playing = setInterval(() => {
-    S.flowDay = Math.max(0, S.flowDay - 1);
-    if (S.flowDay === 0 || S.tab !== "flow") stopPlay();
-    render();
-  }, 700);
+  let t = S.flowT ?? S.flowDays - S.flowDay;
+  if (t >= S.flowDays - 0.01) t = 0;
+  S.trail = true;
+  const MS = 900;
+  let last = performance.now();
+  const step = (now) => {
+    t = Math.min(S.flowDays, t + (now - last) / MS);
+    last = now;
+    if (S.tab !== "flow") { stopPlay(); return; }
+    const day = S.flowDays - Math.floor(t);
+    if (day !== S.flowDay) { S.flowDay = day; render(); }
+    drawFlowFrame(t);
+    if (t >= S.flowDays) { S.playing = null; S.flowDay = 0; S.flowT = S.flowDays; render(); return; }
+    S.playing = requestAnimationFrame(step);
+  };
+  S.flowDay = S.flowDays - Math.floor(t);
+  S.playing = requestAnimationFrame(step);
   render();
+  drawFlowFrame(t);
 }
 
 /* ---------- 排行 ---------- */
@@ -502,7 +564,12 @@ function render() {
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === S.tab));
   document.querySelectorAll("#marketFilter button").forEach((b) => b.classList.toggle("on", b.dataset.m === S.market));
   const sl = $("#flowSlider");
-  if (sl) sl.oninput = (e) => { stopPlay(); S.flowDay = S.flowDays - +e.target.value; render(); };
+  if (sl) sl.oninput = (e) => {
+    stopPlay(); S.trail = true;
+    const t = +e.target.value, day = S.flowDays - Math.round(t);
+    if (day !== S.flowDay) { S.flowDay = day; render(); }
+    drawFlowFrame(t);
+  };
 }
 
 /* ---------- 個股頁 ---------- */
@@ -715,7 +782,7 @@ document.addEventListener("click", async (e) => {
   const tab = e.target.closest("#tabs button");
   if (tab) { S.tab = tab.dataset.tab; stopPlay(); render(); window.scrollTo(0, 0); return; }
   const mf = e.target.closest("#marketFilter button");
-  if (mf) { S.market = mf.dataset.m; render(); return; }
+  if (mf) { S.market = mf.dataset.m; stopPlay(); S.flowT = null; render(); return; }
   const ch = e.target.closest("[data-chips] button");
   if (ch) { const k = ch.parentElement.dataset.chips; S[k] = k === "dcaAmt" ? +ch.dataset.v : ch.dataset.v; render(); return; }
   const sk = e.target.closest("[data-segk] button");

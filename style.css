@@ -123,7 +123,7 @@ th { color: var(--muted); font-weight: normal; }
 /* ---------- bubble ---------- */
 .bubble-wrap { position: relative; }
 .bubble-wrap svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
-.bubble { cursor: pointer; transition: transform .5s; }
+.bubble { cursor: pointer; }
 .replay { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
 .replay input { flex: 1; accent-color: var(--cyan); }
 .replay button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--card2); color: var(--cyan); flex: none; }
