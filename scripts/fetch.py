@@ -520,6 +520,32 @@ def ok(x):
     return x is not None and not (isinstance(x, float) and math.isnan(x))
 
 
+def inst13f(d):
+    """前十大機構（SEC 13F 季報）持股變化彙總。只有美股有。"""
+    rows = [r for r in d.get("institutions") or [] if ok(r.get("Shares")) and ok(r.get("pctChange"))]
+    if not rows:
+        return None
+    net = sum(r["Shares"] - r["Shares"] / (1 + r["pctChange"]) for r in rows if r["pctChange"] > -1)
+    held = sum(r["Shares"] for r in rows)
+    val = sum(r["Value"] for r in rows if ok(r.get("Value")))
+    prev = held - net
+    out = {
+        "date": str(rows[0].get("Date Reported", ""))[:10],
+        "add": sum(1 for r in rows if r["pctChange"] > 0.0005),
+        "cut": sum(1 for r in rows if r["pctChange"] < -0.0005),
+        "n": len(rows),
+        "netPct": net / prev * 100 if prev > 0 else None,
+        "netValue": net / held * val if held and val else None,
+    }
+    # 每家都大增（例如全部 +300%）多半是股票分割或剛上市的首次申報，不是真的加碼
+    if len(rows) >= 5 and min(r["pctChange"] for r in rows) > 0.5:
+        out.update(add=0, cut=0, netPct=None, netValue=None, odd=1)
+    cnt = (d.get("majorHolders") or {}).get("institutionsCount")
+    if ok(cnt):
+        out["count"] = int(cnt)
+    return out
+
+
 def summarize_details(d):
     """把個股詳細資料中，列表頁需要的欄位抽出來。"""
     info, q = d.get("info", {}), d.get("quarterly") or {}
@@ -549,6 +575,10 @@ def summarize_details(d):
         s["nextEarnings"] = clean(nxt)
     if d.get("insiderSummary"):
         s["insiderNet"] = d["insiderSummary"]["buyValue"] - d["insiderSummary"]["sellValue"]
+    if d.get("market") == "US":
+        f = inst13f(d)
+        if f:
+            s["inst13f"] = f
     return s
 
 

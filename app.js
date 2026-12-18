@@ -92,6 +92,26 @@ async function load() {
   else if (hash.startsWith("d/")) { S.tab = "dca"; loadDca().then(() => S.dca && openDca(hash.slice(2))); }
   else if (hash.startsWith("t/")) { const [n, mk] = hash.slice(2).split("/"); openTheme(n, mk || "ALL"); }
   render();
+  whatsNew();
+}
+
+/* ---------- 版本更新公告：每個版本只跳一次 ---------- */
+const APP_VERSION = "2026.12.18";
+const CHANGELOG = [
+  ["🏦", "新增「機構持股（13F）」", "美股個股頁的籌碼區，可看前十大機構本季加碼或減碼；「排行」也多了「13F 加碼／13F 減碼」。"],
+  ["⏱️", "顯示資料更新時間", "上方標題列會顯示最近一次更新的時間（台灣時間），報價更準時。"],
+  ["⚠️", "強化目標價警語", "「排行 → 目標價空間」與個股評等旁，加上醒目的金色提醒。"],
+];
+function whatsNew() {
+  if (localStorage.getItem("seenVersion") === APP_VERSION) return;
+  const el = document.createElement("div");
+  el.className = "whatsnew";
+  el.innerHTML = `<div class="wn-card" role="dialog" aria-label="版本更新">
+    <div class="wn-tag">版本更新 ${APP_VERSION}</div><h2>海外雷達 有新功能！</h2>
+    ${CHANGELOG.map(([i, t, d]) => `<div class="wn-item"><span>${i}</span><div><b>${t}</b><p>${d}</p></div></div>`).join("")}
+    <button class="wn-ok">知道了</button></div>`;
+  document.body.appendChild(el);
+  el.querySelector(".wn-ok").onclick = () => { localStorage.setItem("seenVersion", APP_VERSION); el.remove(); };
 }
 
 const inMkt = (s, mkt = S.market) => mkt === "ALL" || s.market === mkt;
@@ -293,7 +313,7 @@ function togglePlay() {
 /* ---------- 排行 ---------- */
 const RANKS = [
   ["hot", "綜合熱度"], ["up", "漲幅"], ["down", "跌幅"], ["vol", "爆量"], ["in", "資金流入"], ["out", "資金流出"],
-  ["inst", "法人持股"], ["short", "放空比率"], ["insider", "內部人"], ["target", "目標價空間"],
+  ["inst", "法人持股"], ["i13up", "13F 加碼"], ["i13dn", "13F 減碼"], ["short", "放空比率"], ["insider", "內部人"], ["target", "目標價空間"],
   ["er", "最新財報"], ["next", "即將財報"], ["growth", "營收成長"],
 ];
 function viewRank() {
@@ -311,6 +331,8 @@ function viewRank() {
     inst: { f: (s) => s.heldPercentInstitutions, x: (s) => `法人 ${ratio(s.heldPercentInstitutions, 0)}`, n: "法人持股比例（13F 等申報彙整，每季更新）。" },
     short: { us: 1, f: (s) => s.shortPercentOfFloat, x: (s) => `空 ${ratio(s.shortPercentOfFloat)}${s.shortChange != null ? `<br><span class="${cls(s.shortChange)}">月 ${pct(s.shortChange, 0)}</span>` : ""}`, n: "放空占流通股比例與月變化（美股，每半月更新）。偏高且股價上漲時可能軋空。" },
     insider: { us: 1, f: (s) => (s.insiderNet == null ? null : Math.abs(s.insiderNet)), x: (s) => `<span class="${cls(s.insiderNet)}">${big(s.insiderNet)}</span>`, n: "近 90 天內部人買進減賣出金額（SEC Form 4）。高層賣股多為例行減持，買進較具參考性。" },
+    i13up: { us: 1, f: (s) => s.inst13f && s.inst13f.netPct, x: i13x, n: INST13F_NOTE },
+    i13dn: { us: 1, f: (s) => s.inst13f && s.inst13f.netPct != null ? -s.inst13f.netPct : null, x: i13x, n: INST13F_NOTE },
     target: { f: upside, x: (s) => `目標 ${num(s.targetMeanPrice)}<br><span class="${cls(upside(s))}">${pct(upside(s), 0)}</span>`, n: "分析師平均目標價相對現價的空間。" },
   };
   if (k === "next") {
@@ -365,6 +387,8 @@ function viewFcn() {
 }
 
 /* ---------- 定期定額（美股） ---------- */
+const INST13F_NOTE = "機構持股（13F）：美國管理資產逾 1 億美元的機構，每季結束後 45 天內須向美國證管會（SEC）申報持股，稱為 13F 報告。這是季度快照，最多落後約 45 天，只含做多的股票部位（不含放空、選擇權等）。這裡統計前十大機構的持股增減，僅供參考。";
+const i13x = (s) => { const f = s.inst13f; return `<span class="${cls(f.netPct)}">${pct(f.netPct, 1)}</span><br>加${f.add}・減${f.cut}`; };
 const TP_NOTICE = "⚠️ 目標價為各家外部分析師公開預估的平均值，非本公司觀點或研究結論，亦不構成買賣建議或報酬保證。預估可能已過時、各家差異大，實際股價可能與目標價相差甚遠。投資前請自行評估風險，並以公司正式資訊為準。";
 const DCA_KIND = { div: "穩健配息", growth: "產業成長", etf: "核心 ETF" };
 async function loadDca() {
@@ -618,8 +642,15 @@ function detail(s, d) {
   if (i.targetMeanPrice != null || i.recommendationKey) h += `<div class="notice" data-act="about" style="margin-top:8px">${TP_NOTICE}</div>`;
   if (d.insiderSummary) { const x = d.insiderSummary; h += `<p class="note">近 90 天內部人：買進 ${x.buyCount} 筆 ${big(x.buyValue)}、賣出 ${x.sellCount} 筆 ${big(x.sellValue)}</p>`; }
   if (d.institutions && d.institutions.length) {
-    h += `<div class="card scroll-x"><table><tr><th>前十大法人</th><th>持股%</th><th>季變動</th></tr>
-      ${d.institutions.map((r) => `<tr><td>${esc(r.Holder)}</td><td>${ratio(r.pctHeld, 2)}</td><td class="${cls(r.pctChange)}">${r.pctChange != null ? pct(r.pctChange * 100) : "—"}</td></tr>`).join("")}</table></div>`;
+    const f = s.inst13f, dt = String(d.institutions[0]["Date Reported"] || "").slice(0, 10);
+    h += `<h3>機構持股（13F）${dt ? `<small class="note">申報基準日 ${esc(dt)}</small>` : ""}</h3>`;
+    if (f && f.odd) h += `<p class="note">本季前十大機構持股全數大增，多半是股票分割或新上市首次申報，不代表真的加碼。</p>`;
+    else if (f && f.netPct != null) h += `<div class="kv">
+      <div><span>前十大淨增減</span><span class="${cls(f.netPct)}">${pct(f.netPct, 1)}</span></div><div><span>約當金額</span><span class="${cls(f.netValue)}">${f.netValue != null ? usd(f.netValue / 1e6) + "美元" : "—"}</span></div>
+      <div><span>加碼 / 減碼家數</span><span>${f.add} / ${f.cut}</span></div><div><span>申報機構總數</span><span>${f.count ? f.count.toLocaleString() : "—"}</span></div></div>`;
+    h += `<div class="card scroll-x"><table><tr><th>前十大機構</th><th>持股%</th><th>季變動</th></tr>
+      ${d.institutions.map((r) => `<tr><td>${esc(r.Holder)}</td><td>${ratio(r.pctHeld, 2)}</td><td class="${cls(r.pctChange)}">${r.pctChange != null ? pct(r.pctChange * 100) : "—"}</td></tr>`).join("")}</table></div>
+      <p class="note">${INST13F_NOTE}</p>`;
   }
   if (d.insiders && d.insiders.length) {
     h += `<h3>內部人交易</h3><div class="card scroll-x"><table><tr><th>日期</th><th>人員</th><th>內容</th><th>金額</th></tr>

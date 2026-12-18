@@ -215,3 +215,16 @@ details.note summary { color: var(--cyan); }
 .top .title small { font-size: 10.5px; letter-spacing: .04em; }
 #updated { font-size: 11px; }
 .logo { min-width: 0; }
+
+/* 版本更新公告 */
+.whatsnew { position: fixed; inset: 0; z-index: 60; background: rgba(4, 8, 18, .72); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 22px; animation: wnIn .25s ease; }
+.wn-card { width: 100%; max-width: 360px; background: linear-gradient(160deg, #142036, #0c1424); border: 1px solid rgba(94, 234, 212, .35); border-radius: 20px; padding: 20px 18px 16px; box-shadow: 0 18px 50px rgba(0, 0, 0, .5); }
+.wn-tag { display: inline-block; font-size: 11.5px; color: #0b1220; background: linear-gradient(90deg, #5eead4, #a78bfa); padding: 3px 10px; border-radius: 99px; font-weight: 700; }
+.wn-card h2 { margin: 10px 0 12px; font-size: 20px; display: block; }
+.wn-card h2::before { content: none; }
+.wn-item { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid rgba(255, 255, 255, .07); }
+.wn-item > span { font-size: 20px; line-height: 1.2; }
+.wn-item b { font-size: 14.5px; }
+.wn-item p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+.wn-ok { width: 100%; margin-top: 12px; padding: 11px; border-radius: 12px; font-size: 15px; font-weight: 700; color: #0b1220; background: linear-gradient(90deg, #5eead4, #38bdf8); }
+@keyframes wnIn { from { opacity: 0; } to { opacity: 1; } }
