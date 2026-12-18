@@ -135,6 +135,23 @@ def download(tickers, period="2y"):
                 frames[t] = df
         except KeyError:
             pass
+    # 批次下載偶爾少了最後一天（某些代號最新一筆是空值），同市場比別人舊的就逐一重抓
+    def mkt(t):
+        return "JP" if t.endswith(".T") else "HK" if t.endswith(".HK") else "US"
+    latest = {}
+    for t, df in frames.items():
+        d = df.dropna(subset=["Close"]).index[-1].date() if df["Close"].notna().any() else None
+        if d and (mkt(t) not in latest or d > latest[mkt(t)]):
+            latest[mkt(t)] = d
+    stale = [t for t, df in frames.items() if not df["Close"].notna().any()
+             or df.dropna(subset=["Close"]).index[-1].date() < latest.get(mkt(t), dt.date.min)]
+    if stale:
+        print(f"補抓最新一日：{len(stale)} 檔")
+    for t in stale:
+        df = safe(lambda: yf.Ticker(t).history(period=period, auto_adjust=True))
+        if isinstance(df, pd.DataFrame) and len(df) and df.index[-1].date() > frames[t].dropna(subset=["Close"]).index[-1].date():
+            frames[t] = df
+        time.sleep(0.3)
     missing = [t for t in tickers if t not in frames]
     for t in missing:  # 批次下載偶爾漏掉個別代號，逐一補抓
         time.sleep(1)
