@@ -10,6 +10,14 @@ const S = {
 };
 const MK = { US: "美股", JP: "日股", HK: "港股" };
 const TZ = { US: "America/New_York", JP: "Asia/Tokyo", HK: "Asia/Hong_Kong" };
+const HOURS = { US: [930, 1600], JP: [900, 1530], HK: [930, 1610] };
+/** 該市場此刻是否在交易時段，且資料日期就是今天 → 盤中價；否則為收盤價 */
+function intraday(date, m) {
+  const now = new Date(), tz = TZ[m];
+  if (date !== now.toLocaleDateString("sv", { timeZone: tz })) return false;
+  const hm = +now.toLocaleTimeString("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit" }).replace(":", "");
+  return hm >= HOURS[m][0] && hm < HOURS[m][1];
+}
 const $ = (s) => document.querySelector(s);
 
 /* ---------- 格式化 ---------- */
@@ -174,7 +182,7 @@ function viewToday() {
     const mk = d.markets[mm];
     if (!mk) continue;
     const idx = d.indices.filter((i) => i.group === mm);
-    h += `<h2><span class="t">${MK[mm]} <small>${md(idx[0]?.date)} ${idx[0]?.date === new Date().toLocaleDateString("sv", { timeZone: TZ[mm] }) ? "盤中／當日" : "收盤"}</small></span><span class="badge ${viewCls(mk.view)}">${mk.view}</span></h2>
+    h += `<h2><span class="t">${MK[mm]} <small>${md(idx[0]?.date)} ${intraday(idx[0]?.date, mm) ? "盤中（非即時）" : "收盤"}</small></span><span class="badge ${viewCls(mk.view)}">${mk.view}</span></h2>
       <div class="grid3">${idx.map((i) => `<div class="tile"><div class="n">${esc(i.name)}</div><div class="v num">${num(i.price, i.price > 1000 ? 0 : 2)}</div><div class="c ${cls(i.chg1d)}">${pct(i.chg1d, 2)} <span class="muted">月 ${pct(i.chg1m)}</span></div></div>`).join("")}</div>
       <div class="card" style="margin-top:8px">
         <div style="display:flex;justify-content:space-between" class="muted"><span>站上月線 ${mk.breadth20.toFixed(0)}%</span><span>今日上漲 ${mk.up}/${mk.total}</span></div>
@@ -547,7 +555,7 @@ function header(s) {
     ${th ? `<div style="margin:4px 0">${th}</div>` : ""}
     <div><span class="big-price num">${num(s.price)}</span> <span class="${cls(s.chg1d)}" style="font-size:17px;font-weight:700">${pct(s.chg1d, 2)}</span>
     <span class="badge ${viewCls(s.trend)}">${esc(s.trend)}</span></div>
-    <div class="muted">${md(s.date)} ${s.date === new Date().toLocaleDateString("sv", { timeZone: TZ[s.market] }) ? "盤中價（非即時）" : "收盤價"} · 資料更新 ${new Date(S.data.updated).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })}（台北）</div>
+    <div class="muted">${md(s.date)} ${intraday(s.date, s.market) ? "盤中價（非即時）" : "收盤價"} · 資料更新 ${new Date(S.data.updated).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })}（台北）</div>
     <div class="grid4" style="margin-top:8px">
       ${[["近一週", s.chg5d], ["近一月", s.chg1m], ["近三月", s.chg3m], ["今年來", s.chgytd]].map(([n, v]) => `<div class="tile"><div class="n">${n}</div><div class="v ${cls(v)}" style="font-size:14px">${pct(v)}</div></div>`).join("")}
     </div>`;
