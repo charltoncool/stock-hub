@@ -320,6 +320,7 @@ function viewRank() {
   const def = R[k];
   if (def.us) list = list.filter((s) => s.market === "US");
   list = list.filter((s) => def.f(s) != null && !isNaN(def.f(s))).sort((a, b) => def.f(b) - def.f(a)).slice(0, 40);
+  if (k === "target") h += `<div class="notice" data-act="about">${TP_NOTICE}<u>完整聲明</u></div>`;
   if (def.n) h += `<p class="note">${def.n}</p>`;
   h += list.length ? `<div class="card">${list.map((s, i) => stockRow(s, def.x(s), i + 1)).join("")}</div>` : `<p class="empty">此市場沒有這項資料。</p>`;
   return h + footer();
@@ -355,6 +356,7 @@ function viewFcn() {
 }
 
 /* ---------- 定期定額（美股） ---------- */
+const TP_NOTICE = "⚠️ 目標價為各家外部分析師公開預估的平均值，非本公司觀點或研究結論，亦不構成買賣建議或報酬保證。預估可能已過時、各家差異大，實際股價可能與目標價相差甚遠。投資前請自行評估風險，並以公司正式資訊為準。";
 const DCA_KIND = { div: "穩健配息", growth: "產業成長", etf: "核心 ETF" };
 async function loadDca() {
   if (S.dca || S.dcaLoading) return;
@@ -603,6 +605,7 @@ function detail(s, d) {
     <div><span>放空月變化</span><span class="${cls(s.shortChange)}">${pct(s.shortChange)}</span></div><div><span>分析師人數</span><span>${i.numberOfAnalystOpinions ?? "—"}</span></div>
     <div><span>評等</span><span>${REC[i.recommendationKey] || "—"}</span></div><div><span>平均目標價</span><span>${num(i.targetMeanPrice)}</span></div>
   </div>`;
+  if (i.targetMeanPrice != null || i.recommendationKey) h += `<div class="notice" data-act="about" style="margin-top:8px">${TP_NOTICE}</div>`;
   if (d.insiderSummary) { const x = d.insiderSummary; h += `<p class="note">近 90 天內部人：買進 ${x.buyCount} 筆 ${big(x.buyValue)}、賣出 ${x.sellCount} 筆 ${big(x.sellValue)}</p>`; }
   if (d.institutions && d.institutions.length) {
     h += `<div class="card scroll-x"><table><tr><th>前十大法人</th><th>持股%</th><th>季變動</th></tr>
