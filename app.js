@@ -103,8 +103,9 @@ async function load() {
 }
 
 /* ---------- 版本更新公告：每個版本只跳一次 ---------- */
-const APP_VERSION = "2026.12.19b";
+const APP_VERSION = "2026.12.19c";
 const CHANGELOG = [
+  ["📊", "情緒與廣度改用指數成分股", "「今日」的情緒分數、站上月線 %、上漲家數，改以 S&P 500、日經 225、恆生指數成分股計算，樣本更客觀。"],
   ["➕", "加上漲跌點數", "指數方塊、個股清單與個股頁，除了漲跌 % 也顯示漲跌點數（金額）。"],
   ["🫧", "資金輪動改為連續播放", "「資金」頁按 ▶，泡泡會平順移動，並拖著淡色殘影，一眼看出題材在四個象限間怎麼移動。"],
   ["🏦", "新增「機構持股（13F）」", "美股個股頁的籌碼區，可看前十大機構本季加碼或減碼；「排行」也多了「13F 加碼／13F 減碼」。"],
@@ -166,10 +167,12 @@ const QUAD = {
 /* ---------- 今日 ---------- */
 function marketSentiment(m) {
   const rows = S.data.stocks.filter((s) => s.market === m);
-  const n = rows.length || 1;
-  const b20 = rows.filter((s) => s.ma20 && s.price > s.ma20).length / n * 100;
-  const upr = rows.filter((s) => (s.chg1d || 0) > 0).length / n * 100;
-  const rsi = avg(rows, "rsi") ?? 50, rsiS = Math.max(0, Math.min(100, (rsi - 20) / 60 * 100));
+  const n = rows.length || 1, mk = S.data.markets[m] || {};
+  // 優先用指數成分股（S&P 500／日經 225／恆生指數）的廣度，較能代表整體市場
+  const idxBased = mk.breadthSrc && mk.breadthSrc !== "App 追蹤股";
+  const b20 = idxBased ? mk.breadth20 : rows.filter((s) => s.ma20 && s.price > s.ma20).length / n * 100;
+  const upr = idxBased ? mk.upRatio : rows.filter((s) => (s.chg1d || 0) > 0).length / n * 100;
+  const rsi = (idxBased && mk.rsiAvg) || avg(rows, "rsi") || 50, rsiS = Math.max(0, Math.min(100, (rsi - 20) / 60 * 100));
   const vix = S.data.indices.find((i) => i.symbol === "^VIX");
   let sc = m === "US" && vix
     ? 0.35 * b20 + 0.25 * rsiS + 0.25 * Math.max(0, Math.min(100, (35 - vix.price) / 23 * 100)) + 0.15 * upr
@@ -205,7 +208,7 @@ function viewToday() {
       ${er.length ? `<li><b>近期財報</b>${er.map((e) => pill(S.bySym[e.symbol], md(e.date))).join("")}</li>` : ""}
     </ul>
   </div>
-  <p class="note">情緒指標綜合市場廣度、RSI、漲跌家數（美股另含 VIX）。資金為「成交金額 × 漲跌」量價推估，近 5 日、美元計，只計入該市場的股票。</p>`;
+  <p class="note">情緒指標以指數成分股（美股 S&P 500、日股日經 225、港股恆生指數）計算市場廣度、平均 RSI 與上漲家數，美股另含 VIX。資金為「成交金額 × 漲跌」量價推估，近 5 日、美元計，只計入該市場的股票。</p>`;
 
   for (const mm of ["US", "JP", "HK"]) {
     const mk = d.markets[mm];
@@ -214,8 +217,9 @@ function viewToday() {
     h += `<h2><span class="t">${MK[mm]} <small>${md(idx[0]?.date)} ${intraday(idx[0]?.date, mm) ? "盤中（非即時）" : "收盤"}</small></span><span class="badge ${viewCls(mk.view)}">${mk.view}</span></h2>
       <div class="grid3">${idx.map((i) => `<div class="tile"><div class="n">${esc(i.name)}</div><div class="v num">${num(i.price, i.price > 1000 ? 0 : 2)}</div><div class="c ${cls(i.chg1d)}"><span class="pt">${pts(i.price, i.chg1d)}</span> <span class="pc">${pct(i.chg1d, 2)}</span></div><div class="m">月 <span class="${cls(i.chg1m)}">${pct(i.chg1m)}</span></div></div>`).join("")}</div>
       <div class="card" style="margin-top:8px">
-        <div style="display:flex;justify-content:space-between" class="muted"><span>站上月線 ${mk.breadth20.toFixed(0)}%</span><span>今日上漲 ${mk.up}/${mk.total}</span></div>
+        <div style="display:flex;justify-content:space-between" class="muted"><span>站上月線 ${mk.breadth20.toFixed(0)}%</span><span>上漲家數 ${mk.up}/${mk.total}</span></div>
         <div class="bar"><i style="width:${mk.breadth20}%"></i></div>
+        <div class="muted" style="font-size:11px;margin-top:4px">樣本：${esc(mk.breadthSrc || "App 追蹤股")}${mk.total ? `（${mk.total} 檔）` : ""}</div>
         <ul class="notes">${mk.notes.slice(0, 2).map((n) => `<li>${esc(n)}</li>`).join("")}</ul>
         ${mk.notes.length > 2 ? `<details><summary>展開完整解讀 ▾</summary><ul class="notes">${mk.notes.slice(2).map((n) => `<li>${esc(n)}</li>`).join("")}</ul></details>` : ""}
       </div>`;

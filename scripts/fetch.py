@@ -219,7 +219,8 @@ def money_flow(df, fx, n=30):
             "turnover5": float((c * v * fx / 1e6).tail(5).sum())}
 
 
-def build_market(frames):
+def build_market(frames, br=None):
+    br = br or {}
     stocks, indices = [], []
     jpy = frames.get("JPY=X")
     fx = {"US": 1.0, "HK": 1 / 7.8,
@@ -279,9 +280,14 @@ def build_market(frames):
         rows = [s for s in stocks if s["market"] == mkt]
         idx = idx_by.get(MARKET_INDEX[mkt])
         n = len(rows) or 1
-        b20 = sum(1 for s in rows if s.get("ma20") and s["price"] > s["ma20"]) / n * 100
-        b60 = sum(1 for s in rows if s.get("ma60") and s["price"] > s["ma60"]) / n * 100
-        up = sum(1 for s in rows if (s.get("chg1d") or 0) > 0)
+        bm = br.get(mkt)
+        if bm:  # 指數成分股（較客觀）
+            b20, b60, up, total, src = bm["breadth20"], bm["breadth60"], bm["up"], bm["total"], bm["source"]
+        else:  # 退而求其次：App 追蹤股
+            b20 = sum(1 for s in rows if s.get("ma20") and s["price"] > s["ma20"]) / n * 100
+            b60 = sum(1 for s in rows if s.get("ma60") and s["price"] > s["ma60"]) / n * 100
+            up = sum(1 for s in rows if (s.get("chg1d") or 0) > 0)
+            total, src = len(rows), "App 追蹤股"
         score = (idx["trendScore"] if idx else 0) + (1 if b20 > 60 else -1 if b20 < 40 else 0) + (1 if b60 > 60 else -1 if b60 < 40 else 0)
         notes = []
         if idx:
@@ -293,7 +299,7 @@ def build_market(frames):
                     notes.append(f"指數 RSI {idx['rsi']:.0f} 進入超賣區，留意反彈機會。")
             if idx.get("fromHigh") is not None:
                 notes.append(f"距 52 週高點 {fmt(idx['fromHigh'])}。")
-        notes.append(f"追蹤股中 {b20:.0f}% 站上月線、{b60:.0f}% 站上季線；今日 {up}/{len(rows)} 檔上漲。")
+        notes.append(f"{src}中 {b20:.0f}% 站上月線、{b60:.0f}% 站上季線；最近交易日 {up}/{total} 檔上漲。")
         if mkt == "US" and vix:
             lvl = "偏高，市場情緒緊張" if vix["price"] > 25 else "偏低，情緒樂觀" if vix["price"] < 15 else "中性"
             notes.append(f"VIX {vix['price']:.1f}（{lvl}）。")
@@ -309,13 +315,16 @@ def build_market(frames):
         markets[mkt] = {
             "score": score,
             "view": "偏多" if score >= 3 else "中性偏多" if score >= 1 else "偏空" if score <= -3 else "中性偏空" if score <= -1 else "中性",
-            "breadth20": b20, "breadth60": b60, "up": up, "total": len(rows), "notes": notes,
+            "breadth20": b20, "breadth60": b60, "up": up, "total": total, "breadthSrc": src,
+            "upRatio": up / max(total, 1) * 100, "rsiAvg": (bm or {}).get("rsi"), "notes": notes,
         }
     # 市場情緒 0（恐慌）～100（貪婪）：市場廣度、RSI、VIX、漲跌家數
     all_rsi = [x["rsi"] for x in stocks if x.get("rsi")]
     b20 = sum(1 for x in stocks if x.get("ma20") and x["price"] > x["ma20"]) / max(len(stocks), 1) * 100
     upr = sum(1 for x in stocks if (x.get("chg1d") or 0) > 0) / max(len(stocks), 1) * 100
     rsi_avg = sum(all_rsi) / len(all_rsi) if all_rsi else 50
+    if br.get("US"):  # 美股情緒改用 S&P 500 成分股
+        b20, upr, rsi_avg = br["US"]["breadth20"], br["US"]["upRatio"], br["US"]["rsi"] or rsi_avg
     vix_s = max(0, min(100, (35 - vix["price"]) / 23 * 100)) if vix else 50
     sentiment = round(0.35 * b20 + 0.25 * (rsi_avg - 20) / 60 * 100 + 0.25 * vix_s + 0.15 * upr)
     sentiment = max(0, min(100, sentiment))
@@ -602,7 +611,9 @@ def main():
     if len(frames) < len(STOCKS) * 0.5:
         print(f"只取得 {len(frames)} 檔資料，可能被限流，中止以免覆蓋舊資料。")
         sys.exit(1)
-    market = build_market(frames)
+    import breadth as breadth_mod
+    br = safe(breadth_mod.breadth) or {}
+    market = build_market(frames, br)
     market["missing"] = [t for t in STOCKS if t not in frames]
     market["usScreens"] = us_screens()
 
