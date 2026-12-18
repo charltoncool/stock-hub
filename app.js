@@ -23,6 +23,13 @@ const $ = (s) => document.querySelector(s);
 /* ---------- 格式化 ---------- */
 const cls = (x) => (x == null || isNaN(x) ? "flat" : x > 0 ? "up" : x < 0 ? "down" : "flat");
 const pct = (x, d = 1) => (x == null || isNaN(x) ? "—" : `${x > 0 ? "+" : ""}${x.toFixed(d)}%`);
+/** 由現價與漲跌% 反推漲跌點數（價格越大小數越少） */
+function pts(price, p) {
+  if (price == null || p == null || isNaN(price) || isNaN(p)) return "";
+  const d = price - price / (1 + p / 100), a = Math.abs(price);
+  const v = d.toFixed(a >= 1000 ? 1 : a >= 10 ? 2 : 3);
+  return (d > 0 ? "+" : "") + (Math.abs(d) >= 1000 ? Number(v).toLocaleString("zh-TW", { maximumFractionDigits: 1 }) : v);
+}
 const ratio = (x, d = 1) => (x == null ? "—" : `${(x * 100).toFixed(d)}%`);
 const num = (x, d = 2) => (x == null || isNaN(x) ? "—" : x.toLocaleString("zh-TW", { maximumFractionDigits: x >= 1000 ? 0 : d, minimumFractionDigits: x >= 1000 ? 0 : Math.min(d, 2) }));
 function big(x) {
@@ -96,8 +103,9 @@ async function load() {
 }
 
 /* ---------- 版本更新公告：每個版本只跳一次 ---------- */
-const APP_VERSION = "2026.12.19";
+const APP_VERSION = "2026.12.19b";
 const CHANGELOG = [
+  ["➕", "加上漲跌點數", "指數方塊、個股清單與個股頁，除了漲跌 % 也顯示漲跌點數（金額）。"],
   ["🫧", "資金輪動改為連續播放", "「資金」頁按 ▶，泡泡會平順移動，並拖著淡色殘影，一眼看出題材在四個象限間怎麼移動。"],
   ["🏦", "新增「機構持股（13F）」", "美股個股頁的籌碼區，可看前十大機構本季加碼或減碼；「排行」也多了「13F 加碼／13F 減碼」。"],
   ["⏱️", "顯示資料更新時間", "上方標題列會顯示最近一次更新的時間（台灣時間），報價更準時。"],
@@ -125,7 +133,7 @@ function stockRow(s, extra = "", rank = null) {
     ${rank != null ? `<div class="rk">${rank}</div>` : ""}
     <div class="nm"><b>${esc(s.name)}${tags}</b><span>${esc(s.symbol)} · ${MK[s.market]}</span></div>
     ${rank == null ? spark(s.spark) : ""}
-    <div class="px"><b class="num">${num(s.price)}</b><span class="${cls(s.chg1d)}">${pct(s.chg1d, 2)}</span></div>
+    <div class="px"><b class="num">${num(s.price)}</b><span class="${cls(s.chg1d)}"><small class="pt">${pts(s.price, s.chg1d)}</small>${pct(s.chg1d, 2)}</span></div>
     ${extra ? `<div class="ex">${extra}</div>` : ""}
   </div>`;
 }
@@ -204,7 +212,7 @@ function viewToday() {
     if (!mk) continue;
     const idx = d.indices.filter((i) => i.group === mm);
     h += `<h2><span class="t">${MK[mm]} <small>${md(idx[0]?.date)} ${intraday(idx[0]?.date, mm) ? "盤中（非即時）" : "收盤"}</small></span><span class="badge ${viewCls(mk.view)}">${mk.view}</span></h2>
-      <div class="grid3">${idx.map((i) => `<div class="tile"><div class="n">${esc(i.name)}</div><div class="v num">${num(i.price, i.price > 1000 ? 0 : 2)}</div><div class="c ${cls(i.chg1d)}">${pct(i.chg1d, 2)} <span class="muted">月 ${pct(i.chg1m)}</span></div></div>`).join("")}</div>
+      <div class="grid3">${idx.map((i) => `<div class="tile"><div class="n">${esc(i.name)}</div><div class="v num">${num(i.price, i.price > 1000 ? 0 : 2)}</div><div class="c ${cls(i.chg1d)}"><span class="pt">${pts(i.price, i.chg1d)}</span> <span class="pc">${pct(i.chg1d, 2)}</span></div><div class="m">月 <span class="${cls(i.chg1m)}">${pct(i.chg1m)}</span></div></div>`).join("")}</div>
       <div class="card" style="margin-top:8px">
         <div style="display:flex;justify-content:space-between" class="muted"><span>站上月線 ${mk.breadth20.toFixed(0)}%</span><span>今日上漲 ${mk.up}/${mk.total}</span></div>
         <div class="bar"><i style="width:${mk.breadth20}%"></i></div>
@@ -213,7 +221,7 @@ function viewToday() {
       </div>`;
   }
   const macro = d.indices.filter((i) => i.group === "MACRO");
-  h += `<h2><span class="t">總經與資產</span></h2><div class="grid3">${macro.map((i) => `<div class="tile"><div class="n">${esc(i.name)}</div><div class="v num">${num(i.price, 2)}</div><div class="c ${cls(i.chg1d)}">${pct(i.chg1d, 2)} <span class="muted">月 ${pct(i.chg1m)}</span></div></div>`).join("")}</div>`;
+  h += `<h2><span class="t">總經與資產</span></h2><div class="grid3">${macro.map((i) => `<div class="tile"><div class="n">${esc(i.name)}</div><div class="v num">${num(i.price, 2)}</div><div class="c ${cls(i.chg1d)}"><span class="pt">${pts(i.price, i.chg1d)}</span> <span class="pc">${pct(i.chg1d, 2)}</span></div><div class="m">月 <span class="${cls(i.chg1m)}">${pct(i.chg1m)}</span></div></div>`).join("")}</div>`;
   h += `<p class="note">多空判斷為均線、市場廣度與 RSI 的規則式訊號，僅供研究參考，不構成投資建議。</p>`;
   return h + footer();
 }
@@ -441,7 +449,7 @@ function viewFcn() {
   h += chips("fcnSort", S.fcnSort, [["chg1d", "今日漲跌"], ["chg5d", "近一週"], ["fromHigh", "距高點最深"], ["flow", "資金流入"], ["rsi", "RSI 最低"], ["name", "代號"]]);
   h += `<div class="card">${list.map((s) => `<div class="row" data-sym="${esc(s.symbol)}">
       <div class="nm"><b>${esc(s.name)}</b><span>${esc(s.symbol)} · RSI ${num(s.rsi, 0)} · 資金 <span class="${cls(s.flow5d)}">${usd(s.flow5d)}</span></span>${rangeBar(s)}</div>
-      <div class="px"><b class="num">${num(s.price)}</b><span class="${cls(s.chg1d)}">${pct(s.chg1d, 2)}</span></div>
+      <div class="px"><b class="num">${num(s.price)}</b><span class="${cls(s.chg1d)}"><small class="pt">${pts(s.price, s.chg1d)}</small>${pct(s.chg1d, 2)}</span></div>
       <div class="ex">距高點<br><b class="${cls(s.fromHigh)}">${pct(s.fromHigh, 0)}</b></div>
     </div>`).join("")}</div>
   <p class="note">橫條為 52 週區間位置（左＝低點、右＝高點），可快速看出接近下檔的標的。</p>`;
@@ -644,7 +652,7 @@ function header(s) {
   return `<div class="muted">${esc(s.symbol)} · ${MK[s.market]} · ${esc(s.currency)}</div>
     <div style="font-size:21px;font-weight:800">${esc(s.name)}${s.fcn ? '<span class="tag fcn">FCN</span>' : ""}</div>
     ${th ? `<div style="margin:4px 0">${th}</div>` : ""}
-    <div><span class="big-price num">${num(s.price)}</span> <span class="${cls(s.chg1d)}" style="font-size:17px;font-weight:700">${pct(s.chg1d, 2)}</span>
+    <div><span class="big-price num">${num(s.price)}</span> <span class="${cls(s.chg1d)}" style="font-size:17px;font-weight:700">${pts(s.price, s.chg1d)}　${pct(s.chg1d, 2)}</span>
     <span class="badge ${viewCls(s.trend)}">${esc(s.trend)}</span></div>
     <div class="muted">${md(s.date)} ${intraday(s.date, s.market) ? "盤中價（非即時）" : "收盤價"} · 資料更新 ${new Date(S.data.updated).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })}（台北）</div>
     <div class="grid4" style="margin-top:8px">

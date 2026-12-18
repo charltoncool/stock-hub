@@ -23,7 +23,7 @@ a { color: var(--cyan); text-decoration: none; }
 .top { position: sticky; top: 0; z-index: 10; padding: calc(env(safe-area-inset-top, 0px) + 8px) 14px 8px;
   background: rgba(7,11,20,.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
 .brand { display: flex; justify-content: space-between; align-items: center; }
-.brand #updated { align-self: flex-end; margin-bottom: 2px; }
+.brand #updated { margin-bottom: 0; }
 .logo { display: flex; align-items: center; gap: 10px; }
 .radar { width: 40px; height: 40px; flex: none; filter: drop-shadow(0 0 8px rgba(56,189,248,.45)); }
 .radar .sweep { transform-origin: 20px 20px; animation: sweep 4s linear infinite; }
@@ -203,7 +203,7 @@ details.note summary { color: var(--cyan); }
 .tabs button.on svg { opacity: 1; filter: drop-shadow(0 0 6px var(--tc)); }
 .tabs button.on::before { content: ""; position: absolute; top: 0; width: 26px; height: 2px; border-radius: 2px; background: var(--tc); box-shadow: 0 0 8px var(--tc); }
 .tabs button { position: relative; }
-.top-r { display: flex; align-items: center; gap: 8px; align-self: flex-end; }
+.top-r { display: flex; align-items: center; gap: 8px; align-self: flex-start; margin-top: 6px; }
 .about-btn { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); color: var(--cyan); font-size: 15px; line-height: 1; background: var(--card); }
 .disclaimer { font-size: 12px; line-height: 1.7; color: #d6dcea; margin-top: 18px; text-align: left; padding: 10px 12px; border-radius: 12px;
   background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.35); }
@@ -228,3 +228,8 @@ details.note summary { color: var(--cyan); }
 .wn-item p { margin: 3px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
 .wn-ok { width: 100%; margin-top: 12px; padding: 11px; border-radius: 12px; font-size: 15px; font-weight: 700; color: #0b1220; background: linear-gradient(90deg, #5eead4, #38bdf8); }
 @keyframes wnIn { from { opacity: 0; } to { opacity: 1; } }
+.tile .c .pt, .tile .c .pc { white-space: nowrap; }
+.tile .c .pt { font-weight: 600; }
+.tile .m { font-size: 11px; color: var(--muted); }
+.row .px span { white-space: nowrap; }
+.row .px .pt { font-size: 11.5px; margin-right: 5px; opacity: .85; }
