@@ -139,11 +139,12 @@ def download(tickers, period="2y"):
     def mkt(t):
         return "JP" if t.endswith(".T") else "HK" if t.endswith(".HK") else "US"
     latest = {}
-    for t, df in frames.items():
+    equity = {t: df for t, df in frames.items() if t in STOCKS}
+    for t, df in equity.items():
         d = df.dropna(subset=["Close"]).index[-1].date() if df["Close"].notna().any() else None
         if d and (mkt(t) not in latest or d > latest[mkt(t)]):
             latest[mkt(t)] = d
-    stale = [t for t, df in frames.items() if not df["Close"].notna().any()
+    stale = [t for t, df in equity.items() if not df["Close"].notna().any()
              or df.dropna(subset=["Close"]).index[-1].date() < latest.get(mkt(t), dt.date.min)]
     if stale:
         print(f"補抓最新一日：{len(stale)} 檔")
@@ -162,6 +163,16 @@ def download(tickers, period="2y"):
                     got = df
                     break
             time.sleep(0.3)
+        if got is None:  # 日線還沒出來時，用即時報價（regularMarket）補一根當日資料
+            info = safe(lambda: yf.Ticker(t).info, {}) or {}
+            ts, px = info.get("regularMarketTime"), info.get("regularMarketPrice")
+            if ts and px:
+                day = pd.Timestamp(ts, unit="s", tz="UTC").tz_convert(
+                    "America/New_York" if mkt(t) == "US" else "Asia/Tokyo" if mkt(t) == "JP" else "Asia/Hong_Kong").date()
+                if day > old_last:
+                    got = pd.DataFrame({"Open": [info.get("regularMarketOpen", px)], "High": [info.get("regularMarketDayHigh", px)],
+                                        "Low": [info.get("regularMarketDayLow", px)], "Close": [px],
+                                        "Volume": [info.get("regularMarketVolume", 0)]}, index=pd.DatetimeIndex([pd.Timestamp(day)]))
         if got is not None:
             base = frames[t].copy()
             base.index = pd.to_datetime(base.index).tz_localize(None) if getattr(base.index, "tz", None) else base.index
