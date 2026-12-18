@@ -147,11 +147,35 @@ def download(tickers, period="2y"):
              or df.dropna(subset=["Close"]).index[-1].date() < latest.get(mkt(t), dt.date.min)]
     if stale:
         print(f"補抓最新一日：{len(stale)} 檔")
+    fixed = 0
     for t in stale:
-        df = safe(lambda: yf.Ticker(t).history(period=period, auto_adjust=True))
-        if isinstance(df, pd.DataFrame) and len(df) and df.index[-1].date() > frames[t].dropna(subset=["Close"]).index[-1].date():
-            frames[t] = df
-        time.sleep(0.3)
+        old_last = frames[t].dropna(subset=["Close"]).index[-1].date() if frames[t]["Close"].notna().any() else dt.date.min
+        got = None
+        for how in ("history", "download"):
+            if how == "history":
+                df = safe(lambda: yf.Ticker(t).history(period="1mo", auto_adjust=True))
+            else:
+                df = safe(lambda: yf.download(t, period="1mo", auto_adjust=True, progress=False, multi_level_index=False))
+            if isinstance(df, pd.DataFrame) and len(df):
+                df = df.dropna(subset=["Close"])
+                if len(df) and df.index[-1].date() > old_last:
+                    got = df
+                    break
+            time.sleep(0.3)
+        if got is not None:
+            base = frames[t].copy()
+            base.index = pd.to_datetime(base.index).tz_localize(None) if getattr(base.index, "tz", None) else base.index
+            got.index = got.index.tz_localize(None) if got.index.tz is not None else got.index
+            got.index = got.index.normalize()
+            base.index = pd.DatetimeIndex(base.index).normalize()
+            cols = [c for c in ["Open", "High", "Low", "Close", "Volume"] if c in base.columns and c in got.columns]
+            merged = pd.concat([base[cols], got[cols]])
+            frames[t] = merged[~merged.index.duplicated(keep="last")].sort_index()
+            fixed += 1
+        else:
+            print(f"  ! {t} 仍停在 {old_last}")
+    if stale:
+        print(f"補抓完成：{fixed}/{len(stale)} 檔更新到最新")
     missing = [t for t in tickers if t not in frames]
     for t in missing:  # 批次下載偶爾漏掉個別代號，逐一補抓
         time.sleep(1)
