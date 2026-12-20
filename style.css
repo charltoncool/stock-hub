@@ -233,3 +233,11 @@ details.note summary { color: var(--cyan); }
 .tile .m { font-size: 11px; color: var(--muted); }
 .row .px span { white-space: nowrap; }
 .row .px .pt { font-size: 11.5px; margin-right: 5px; opacity: .85; }
+.agree { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 13px; color: #f3e3b5; text-align: left; cursor: pointer; }
+.agree input { width: 18px; height: 18px; accent-color: var(--amber); flex: none; }
+details.disclaimer summary { cursor: pointer; color: var(--amber); font-size: 12.5px; }
+.terms-h { display: block; color: var(--amber); margin: 6px 0 4px; }
+ol.terms { margin: 0; padding-left: 20px; }
+ol.terms li { margin: 4px 0; }
+.terms-box { font-size: 13px; line-height: 1.7; color: #d6dcea; max-height: 52vh; overflow-y: auto; }
+.wn-ok:disabled, .btn:disabled { opacity: .45; }

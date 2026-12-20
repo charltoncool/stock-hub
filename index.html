@@ -78,10 +78,20 @@
       <div class="title" style="align-items:center"><strong>海外雷達</strong><small>美・日・港 投資情報 ｜ 設計：王崇禮</small></div>
       <p class="muted" style="margin:18px 0 8px">轄區營業員專用，請輸入本季密碼</p>
       <input id="loginPw" type="password" autocomplete="current-password" placeholder="密碼" required>
-      <button id="loginBtn" class="btn primary" type="submit">登入</button>
+      <label class="agree"><input id="loginAgree" type="checkbox"> 我已閱讀並同意《使用限制與免責聲明》</label>
+      <button id="loginBtn" class="btn primary" type="submit" disabled>登入</button>
       <p id="loginMsg" class="login-msg"></p>
       <p class="muted" style="font-size:11px;margin-top:14px">登入後這支手機會記住，換季更換密碼時需重新輸入一次</p>
-      <p class="disclaimer">⚠️ 本工具僅供內部業務參考，非投資建議，亦非公司正式研究報告。資料可能延遲或有誤，請以官方資訊為準。資料來源：Yahoo Finance、SEC 等，版權屬原資料提供者。新聞僅列標題摘要，請點連結閱讀原文。設計：王崇禮</p>
+      <details class="disclaimer"><summary>展開閱讀全文 ▾</summary>
+<b class="terms-h">使用限制與免責聲明</b>
+<ol class="terms">
+<li>本工具為王崇禮基於個人研究興趣自行製作，<b>僅供個人研究及內部學習交流參考使用</b>，非任何單位委託、提供或審核之產品或服務。</li>
+<li><b>嚴禁轉傳、截圖外流、分享帳密，或提供予客戶及任何第三人使用。</b>任何未經授權之使用、散布或據以招攬之行為，責任由行為人自行承擔，與製作者無涉。</li>
+<li>本工具資料取自公開免費來源，可能有延遲、錯誤或缺漏，資料之著作權及使用權歸原提供者所有。所有排名與分類均依程式規則自動產生，<b>不構成任何投資建議、推介或招攬</b>。</li>
+<li>使用者應自行查證，並自行遵守所屬機構之規範及相關法令。</li>
+<li>登入即表示您已閱讀並同意上述條款。</li>
+</ol>
+      </details>
     </form>
   </div>
   <div id="toast" class="toast" hidden></div>

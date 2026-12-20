@@ -103,8 +103,9 @@ async function load() {
 }
 
 /* ---------- 版本更新公告：每個版本只跳一次 ---------- */
-const APP_VERSION = "2026.12.19c";
+const APP_VERSION = "2026.12.20";
 const CHANGELOG = [
+  ["📝", "更新使用限制與免責聲明", "本工具為個人研究自行製作，條款全文可在右上角 ⓘ 查看；登入時需勾選同意。"],
   ["📊", "情緒與廣度改用指數成分股", "「今日」的情緒分數、站上月線 %、上漲家數，改以 S&P 500、日經 225、恆生指數成分股計算，樣本更客觀。"],
   ["➕", "加上漲跌點數", "指數方塊、個股清單與個股頁，除了漲跌 % 也顯示漲跌點數（金額）。"],
   ["🫧", "資金輪動改為連續播放", "「資金」頁按 ▶，泡泡會平順移動，並拖著淡色殘影，一眼看出題材在四個象限間怎麼移動。"],
@@ -193,7 +194,7 @@ function viewToday() {
   const pill = (s, extra) => `<span class="pill" data-sym="${esc(s.symbol)}">${esc(s.name)} <span class="${extra ? "" : cls(s.chg1d)}">${extra ?? pct(s.chg1d)}</span></span>`;
   const tpill = (t) => `<span class="pill" data-theme="${esc(t.name)}" data-mkt="${m}">${esc(t.name)} <span class="${cls(t.f5)}">${usd(t.f5)}</span></span>`;
   const sc = sen.score;
-  let h = `<div class="notice" data-act="about">⚠️ 僅供內部業務參考，非投資建議，亦非公司正式研究報告；資料可能延遲或有誤，請以官方資訊為準。<u>完整聲明</u></div>
+  let h = `<div class="notice" data-act="about">⚠️ 僅供個人研究及內部學習交流參考，不構成任何投資建議；資料可能延遲或有誤，請以官方資訊為準。<u>完整聲明</u></div>
   <div class="card hero" style="margin-top:6px">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <b style="font-size:16px">今日重點 <span class="muted">${md(idxDate)}</span></b>
@@ -463,7 +464,7 @@ function viewFcn() {
 /* ---------- 定期定額（美股） ---------- */
 const INST13F_NOTE = "機構持股（13F）：美國管理資產逾 1 億美元的機構，每季結束後 45 天內須向美國證管會（SEC）申報持股，稱為 13F 報告。這是季度快照，最多落後約 45 天，只含做多的股票部位（不含放空、選擇權等）。這裡統計前十大機構的持股增減，僅供參考。";
 const i13x = (s) => { const f = s.inst13f; return `<span class="${cls(f.netPct)}">${pct(f.netPct, 1)}</span><br>加${f.add}・減${f.cut}`; };
-const TP_NOTICE = "⚠️ 目標價為各家外部分析師公開預估的平均值，非本公司觀點或研究結論，亦不構成買賣建議或報酬保證。預估可能已過時、各家差異大，實際股價可能與目標價相差甚遠。投資前請自行評估風險，並以公司正式資訊為準。";
+const TP_NOTICE = "⚠️ 目標價為各家外部分析師公開預估的平均值，非任何單位之觀點或研究結論，亦不構成買賣建議或報酬保證。預估可能已過時、各家差異大，實際股價可能與目標價相差甚遠。投資前請自行評估風險，並以公司正式資訊為準。";
 const DCA_KIND = { div: "穩健配息", growth: "產業成長", etf: "核心 ETF" };
 async function loadDca() {
   if (S.dca || S.dcaLoading) return;
@@ -819,14 +820,15 @@ document.addEventListener("click", async (e) => {
   const row = e.target.closest("[data-sym]");
   if (row) { $("#search").value = ""; openStock(row.dataset.sym); }
 });
-const DISCLAIMER = "本工具僅供內部業務參考，非投資建議，亦非公司正式研究報告。資料可能延遲或有誤，請以官方資訊為準。資料來源：Yahoo Finance、SEC 等，版權屬原資料提供者。新聞僅列標題摘要，請點連結閱讀原文。設計：王崇禮";
+const TERMS_VERSION = "1";
+const TERMS_HTML = `<b class="terms-h">使用限制與免責聲明</b><ol class="terms"><li>本工具為王崇禮基於個人研究興趣自行製作，<b>僅供個人研究及內部學習交流參考使用</b>，非任何單位委託、提供或審核之產品或服務。</li><li><b>嚴禁轉傳、截圖外流、分享帳密，或提供予客戶及任何第三人使用。</b>任何未經授權之使用、散布或據以招攬之行為，責任由行為人自行承擔，與製作者無涉。</li><li>本工具資料取自公開免費來源，可能有延遲、錯誤或缺漏，資料之著作權及使用權歸原提供者所有。所有排名與分類均依程式規則自動產生，<b>不構成任何投資建議、推介或招攬</b>。</li><li>使用者應自行查證，並自行遵守所屬機構之規範及相關法令。</li><li>登入即表示您已閱讀並同意上述條款。</li></ol>`;
 function openAbout() {
   S.current = null;
   showSheet("about");
   $("#starBtn").hidden = true;
   const upd = S.data ? new Date(S.data.updated).toLocaleString("zh-TW", { hour12: false }) : "—";
   $("#sheetBody").innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin:6px 0 14px">${document.querySelector(".radar").outerHTML}<div class="title"><strong>海外雷達</strong><small>美・日・港 投資情報 ｜ 設計：王崇禮</small></div></div>
-    <h3>免責聲明</h3><div class="card" style="font-size:14px;line-height:1.8">${esc(DISCLAIMER)}</div>
+    <h3>免責聲明</h3><div class="card" style="font-size:14px;line-height:1.8">${TERMS_HTML}<p class="muted" style="margin:6px 0 0">資料來源：Yahoo Finance、SEC 等；新聞僅列標題摘要，請點連結閱讀原文。</p></div>
     <h3>資料說明</h3><div class="card" style="font-size:13px;line-height:1.8;color:#c7d0e3">
       <div>・行情、財報、法人持股、分析師評等：Yahoo Finance</div>
       <div>・美股內部人交易：SEC Form 4（經 Yahoo Finance 彙整）</div>
@@ -866,20 +868,39 @@ async function pbkdf2(pw, saltHex, iter) {
   const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: iter }, key, 256);
   return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+// 已登入的手機在條款更新後，需勾選同意一次
+function askTerms(next) {
+  const el = document.createElement("div");
+  el.className = "whatsnew";
+  el.innerHTML = `<div class="wn-card" role="dialog" aria-label="使用限制與免責聲明"><div class="terms-box">${TERMS_HTML}</div>
+    <label class="agree"><input type="checkbox"> 我已閱讀並同意《使用限制與免責聲明》</label>
+    <button class="wn-ok" disabled>同意並進入</button></div>`;
+  document.body.appendChild(el);
+  const cb = el.querySelector("input"), ok = el.querySelector(".wn-ok");
+  cb.onchange = () => { ok.disabled = !cb.checked; };
+  ok.onclick = () => { localStorage.setItem("terms", TERMS_VERSION); el.remove(); next(); };
+}
 async function gate() {
   let auth = null;
   try { const r = await fetch("auth.json", { cache: "no-cache" }); if (r.ok) auth = await r.json(); } catch (_) { /* 沒上鎖 */ }
-  if (!auth || localStorage.getItem("auth") === auth.hash) return load();
+  if (!auth || localStorage.getItem("auth") === auth.hash) {
+    if (auth && localStorage.getItem("terms") !== TERMS_VERSION) return askTerms(load);
+    return load();
+  }
   const box = $("#login");
   box.hidden = false;
+  const ag = $("#loginAgree");
+  ag.onchange = () => { $("#loginBtn").disabled = !ag.checked; };
   $("#loginPw").focus();
   $("#loginForm").onsubmit = async (e) => {
     e.preventDefault();
     const btn = $("#loginBtn"), msg = $("#loginMsg");
     btn.disabled = true; btn.textContent = "驗證中…"; msg.textContent = "";
     const h = await pbkdf2($("#loginPw").value.trim(), auth.salt, auth.iter);
+    if (!ag.checked) { msg.textContent = "請先勾選同意使用限制與免責聲明"; btn.disabled = true; btn.textContent = "登入"; return; }
     if (h === auth.hash) {
       localStorage.setItem("auth", h);
+      localStorage.setItem("terms", TERMS_VERSION);
       box.hidden = true;
       load();
     } else {
