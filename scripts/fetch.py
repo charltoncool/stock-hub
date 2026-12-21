@@ -137,9 +137,22 @@ def download(tickers, period="2y"):
             pass
     # 批次下載偶爾少了最後一天（某些代號最新一筆是空值），同市場比別人舊的就逐一重抓
     def mkt(t):
+        if t in INDICES:
+            return INDICES[t][0]
         return "JP" if t.endswith(".T") else "HK" if t.endswith(".HK") else "US"
+
+    def merge(t, got):
+        base = frames[t].copy()
+        base.index = pd.to_datetime(base.index).tz_localize(None) if getattr(base.index, "tz", None) else base.index
+        got.index = got.index.tz_localize(None) if got.index.tz is not None else got.index
+        got.index = got.index.normalize()
+        base.index = pd.DatetimeIndex(base.index).normalize()
+        cols = [c for c in ["Open", "High", "Low", "Close", "Volume"] if c in base.columns and c in got.columns]
+        merged = pd.concat([base[cols], got[cols]])
+        frames[t] = merged[~merged.index.duplicated(keep="last")].sort_index()
     latest = {}
-    equity = {t: df for t, df in frames.items() if t in STOCKS}
+    # 以個股＋該市場指數的最新日期為準（曾發生所有個股整批停在前一天、只有指數是新的）
+    equity = {t: df for t, df in frames.items() if t in STOCKS or INDICES.get(t, ("",))[0] in ("US", "JP", "HK")}
     for t, df in equity.items():
         d = df.dropna(subset=["Close"]).index[-1].date() if df["Close"].notna().any() else None
         if d and (mkt(t) not in latest or d > latest[mkt(t)]):
@@ -149,6 +162,24 @@ def download(tickers, period="2y"):
     if stale:
         print(f"補抓最新一日：{len(stale)} 檔")
     fixed = 0
+    if len(stale) > 5:  # 很多檔都舊：先整批用短區間重抓一次
+        raw2 = safe(lambda: yf.download(stale, period="1mo", interval="1d", group_by="ticker",
+                                        auto_adjust=True, threads=True, progress=False))
+        if isinstance(raw2, pd.DataFrame) and len(raw2):
+            still = []
+            for t in stale:
+                try:
+                    df = (raw2[t] if isinstance(raw2.columns, pd.MultiIndex) else raw2).dropna(subset=["Close"])
+                except KeyError:
+                    df = None
+                old_last = frames[t].dropna(subset=["Close"]).index[-1].date() if frames[t]["Close"].notna().any() else dt.date.min
+                if df is not None and len(df) and df.index[-1].date() > old_last:
+                    merge(t, df)
+                    fixed += 1
+                else:
+                    still.append(t)
+            print(f"整批重抓更新 {len(stale) - len(still)} 檔")
+            stale = still
     for t in stale:
         old_last = frames[t].dropna(subset=["Close"]).index[-1].date() if frames[t]["Close"].notna().any() else dt.date.min
         got = None
@@ -174,19 +205,12 @@ def download(tickers, period="2y"):
                                         "Low": [info.get("regularMarketDayLow", px)], "Close": [px],
                                         "Volume": [info.get("regularMarketVolume", 0)]}, index=pd.DatetimeIndex([pd.Timestamp(day)]))
         if got is not None:
-            base = frames[t].copy()
-            base.index = pd.to_datetime(base.index).tz_localize(None) if getattr(base.index, "tz", None) else base.index
-            got.index = got.index.tz_localize(None) if got.index.tz is not None else got.index
-            got.index = got.index.normalize()
-            base.index = pd.DatetimeIndex(base.index).normalize()
-            cols = [c for c in ["Open", "High", "Low", "Close", "Volume"] if c in base.columns and c in got.columns]
-            merged = pd.concat([base[cols], got[cols]])
-            frames[t] = merged[~merged.index.duplicated(keep="last")].sort_index()
+            merge(t, got)
             fixed += 1
         else:
             print(f"  ! {t} 仍停在 {old_last}")
-    if stale:
-        print(f"補抓完成：{fixed}/{len(stale)} 檔更新到最新")
+    if fixed or stale:
+        print(f"補抓完成：共 {fixed} 檔更新到最新")
     missing = [t for t in tickers if t not in frames]
     for t in missing:  # 批次下載偶爾漏掉個別代號，逐一補抓
         time.sleep(1)
