@@ -621,6 +621,45 @@ def summarize_details(d):
     return s
 
 
+def tw_chains():
+    """題材上下游概念股：台股報價（上市 .TW、上櫃 .TWO 自動判斷）。"""
+    from chains import CHAINS, tw_codes
+    codes = tw_codes()
+    names = {c: n for tiers in CHAINS.values() for _, _, _, tw in tiers for c, n in tw}
+    quotes = {}
+
+    def r2(x):
+        return None if x is None else round(float(x), 2)
+
+    def take(raw, syms):
+        for sym in syms:
+            try:
+                c = (raw[sym] if isinstance(raw.columns, pd.MultiIndex) else raw)["Close"].dropna()
+            except KeyError:
+                continue
+            if len(c) >= 2:
+                code = sym.split(".")[0]
+                quotes[code] = {"sym": sym, "name": names[code], "price": round(float(c.iloc[-1]), 2),
+                                "chg1d": r2(pct(c.iloc[-1], c.iloc[-2])),
+                                "chg5d": r2(pct(c.iloc[-1], c.iloc[-6])) if len(c) >= 6 else None,
+                                "date": c.index[-1].strftime("%Y-%m-%d")}
+
+    for suffix in (".TW", ".TWO"):
+        syms = [f"{c}{suffix}" for c in codes if c not in quotes]
+        if not syms:
+            break
+        raw = safe(lambda: yf.download(syms, period="1mo", interval="1d", group_by="ticker",
+                                       auto_adjust=True, threads=True, progress=False))
+        if isinstance(raw, pd.DataFrame) and len(raw):
+            take(raw, syms)
+    lost = [c for c in codes if c not in quotes]
+    print(f"台股概念股報價：{len(quotes)}/{len(codes)} 檔" + (f"，抓不到：{lost}" if lost else ""))
+    themes = {t: [{"tier": a, "desc": b, "os": us, "tw": [c for c, _ in tw]} for a, b, us, tw in tiers]
+              for t, tiers in CHAINS.items()}
+    write_json(os.path.join(DATA, "chains.json"), {"themes": themes, "tw": quotes, "names": names,
+                                                   "updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")})
+
+
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
@@ -659,6 +698,7 @@ def main():
     market["quality"] = quality.report(market, truth, len(STOCKS))
     print("資料檢查：", json.dumps(market["quality"], ensure_ascii=False)[:600])
     market["usScreens"] = us_screens()
+    safe(tw_chains)
 
     # 個股詳細資料（財報、籌碼、新聞）
     summary_path = os.path.join(DATA, "fundamentals.json")
