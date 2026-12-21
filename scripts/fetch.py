@@ -122,6 +122,19 @@ def indicators(df: pd.DataFrame):
     return out
 
 
+def merge_frame(frames, t, got):
+    """把新抓到的幾天日線併進舊資料（同一天以新的為準）。"""
+    base = frames[t].copy()
+    base.index = pd.to_datetime(base.index).tz_localize(None) if getattr(base.index, "tz", None) else base.index
+    got = got.copy()
+    got.index = got.index.tz_localize(None) if got.index.tz is not None else got.index
+    got.index = got.index.normalize()
+    base.index = pd.DatetimeIndex(base.index).normalize()
+    cols = [c for c in ["Open", "High", "Low", "Close", "Volume"] if c in base.columns and c in got.columns]
+    merged = pd.concat([base[cols], got[cols]])
+    frames[t] = merged[~merged.index.duplicated(keep="last")].sort_index()
+
+
 def download(tickers, period="2y"):
     print(f"下載 {len(tickers)} 檔日線…")
     raw = yf.download(tickers, period=period, interval="1d", group_by="ticker",
@@ -142,14 +155,7 @@ def download(tickers, period="2y"):
         return "JP" if t.endswith(".T") else "HK" if t.endswith(".HK") else "US"
 
     def merge(t, got):
-        base = frames[t].copy()
-        base.index = pd.to_datetime(base.index).tz_localize(None) if getattr(base.index, "tz", None) else base.index
-        got.index = got.index.tz_localize(None) if got.index.tz is not None else got.index
-        got.index = got.index.normalize()
-        base.index = pd.DatetimeIndex(base.index).normalize()
-        cols = [c for c in ["Open", "High", "Low", "Close", "Volume"] if c in base.columns and c in got.columns]
-        merged = pd.concat([base[cols], got[cols]])
-        frames[t] = merged[~merged.index.duplicated(keep="last")].sort_index()
+        merge_frame(frames, t, got)
     latest = {}
     # 以個股＋該市場指數的最新日期為準（曾發生所有個股整批停在前一天、只有指數是新的）
     equity = {t: df for t, df in frames.items() if t in STOCKS or INDICES.get(t, ("",))[0] in ("US", "JP", "HK")}
@@ -636,9 +642,22 @@ def main():
         print(f"只取得 {len(frames)} 檔資料，可能被限流，中止以免覆蓋舊資料。")
         sys.exit(1)
     import breadth as breadth_mod
+    import quality
     br = safe(breadth_mod.breadth) or {}
+    truth = quality.session_dates(br)
     market = build_market(frames, br)
+    # 資料檢查：有股票不是最新交易日就重抓（最多兩輪），仍不過就在 App 上標示
+    for attempt in range(1, 3):
+        stale = quality.stale_symbols(market, truth)
+        if not stale:
+            break
+        print(f"資料檢查第 {attempt} 輪：{len(stale)} 檔不是最新交易日，等 60 秒後重抓")
+        time.sleep(60)
+        if quality.refetch(frames, stale, merge_frame):
+            market = build_market(frames, br)
     market["missing"] = [t for t in STOCKS if t not in frames]
+    market["quality"] = quality.report(market, truth, len(STOCKS))
+    print("資料檢查：", json.dumps(market["quality"], ensure_ascii=False)[:600])
     market["usScreens"] = us_screens()
 
     # 個股詳細資料（財報、籌碼、新聞）

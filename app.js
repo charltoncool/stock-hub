@@ -103,8 +103,10 @@ async function load() {
 }
 
 /* ---------- 版本更新公告：每個版本只跳一次 ---------- */
-const APP_VERSION = "2026.12.20";
+const APP_VERSION = "2026.12.21";
 const CHANGELOG = [
+  ["✅", "每次更新自動檢查資料", "檢查日期是否為最新交易日、漲跌是否異常、有無缺值；舊資料會自動重抓，仍有問題會在「今日」上方以橘色提醒。"],
+  ["⏰", "更新時間提前", "美股收盤後台北 05:40 更新，07:30、09:15 再補跑；日港股 16:30 更新、18:30 補跑。"],
   ["📝", "更新使用限制與免責聲明", "本工具為個人研究自行製作，條款全文可在右上角 ⓘ 查看；登入時需勾選同意。"],
   ["📊", "情緒與廣度改用指數成分股", "「今日」的情緒分數、站上月線 %、上漲家數，改以 S&P 500、日經 225、恆生指數成分股計算，樣本更客觀。"],
   ["➕", "加上漲跌點數", "指數方塊、個股清單與個股頁，除了漲跌 % 也顯示漲跌點數（金額）。"],
@@ -182,6 +184,21 @@ function marketSentiment(m) {
   return { score: sc, label: sc < 20 ? "極度恐慌" : sc < 40 ? "恐慌" : sc <= 60 ? "中性" : sc <= 80 ? "樂觀" : "極度樂觀" };
 }
 
+/* 資料檢查結果：沒通過或太久沒更新時，在今日頁上方提醒 */
+function qualityBanner(m) {
+  const d = S.data, q = d.quality, msgs = [];
+  const hrs = (Date.now() - new Date(d.updated)) / 36e5;
+  const wd = new Date(Date.now() + 8 * 36e5).getUTCDay(); // 台北星期
+  if (hrs > ((wd >= 2 && wd <= 5) ? 30 : 60)) msgs.push(`資料已 ${Math.floor(hrs)} 小時沒有更新，數字可能不是最新`);
+  if (q) {
+    const mk = q.markets && q.markets[m];
+    if (mk && !mk.ok) msgs.push(`${MK[m]}有 ${mk.staleCount} 檔報價停在較舊的日期（最新交易日應為 ${md(mk.expected)}），系統下次更新會自動重抓`);
+    const out = (q.outliers || []).filter((o) => (S.bySym[o.symbol]?.market || (d.indices.find((i) => i.symbol === o.symbol) || {}).group) === m);
+    if (out.length) msgs.push(`單日漲跌幅異常大，請以券商報價核對：${out.map((o) => `${esc(S.bySym[o.symbol]?.name || o.symbol)} ${pct(o.chg1d)}`).join("、")}`);
+  }
+  return msgs.length ? `<div class="qwarn">⚠️ ${msgs.join("<br>⚠️ ")}</div>` : "";
+}
+
 function viewToday() {
   const d = S.data, m = S.todayMkt, sen = marketSentiment(m);
   const idxDate = d.indices.find((i) => i.group === m)?.date;
@@ -194,7 +211,7 @@ function viewToday() {
   const pill = (s, extra) => `<span class="pill" data-sym="${esc(s.symbol)}">${esc(s.name)} <span class="${extra ? "" : cls(s.chg1d)}">${extra ?? pct(s.chg1d)}</span></span>`;
   const tpill = (t) => `<span class="pill" data-theme="${esc(t.name)}" data-mkt="${m}">${esc(t.name)} <span class="${cls(t.f5)}">${usd(t.f5)}</span></span>`;
   const sc = sen.score;
-  let h = `<div class="notice" data-act="about">⚠️ 僅供個人研究及內部學習交流參考，不構成任何投資建議；資料可能延遲或有誤，請以官方資訊為準。<u>完整聲明</u></div>
+  let h = qualityBanner(m) + `<div class="notice" data-act="about">⚠️ 僅供個人研究及內部學習交流參考，不構成任何投資建議；資料可能延遲或有誤，請以官方資訊為準。<u>完整聲明</u></div>
   <div class="card hero" style="margin-top:6px">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <b style="font-size:16px">今日重點 <span class="muted">${md(idxDate)}</span></b>
@@ -834,6 +851,8 @@ function openAbout() {
       <div>・美股內部人交易：SEC Form 4（經 Yahoo Finance 彙整）</div>
       <div>・「資金」為成交金額 × 漲跌推估，非官方法人買賣超</div>
       <div>・多空判斷、情緒指標、定額篩選分數皆為規則式計算</div>
+      <div>・每次更新後自動檢查：日期是否為最新交易日、單日漲跌是否異常、是否缺值、檔數是否齊全；不是最新的會自動重抓</div>
+      ${S.data && S.data.quality ? `<div>・最近一次檢查：${S.data.quality.ok ? '<span style="color:#4ade80">全部通過 ✓</span>' : '<span style="color:#fbbf24">部分未通過（今日頁有說明）</span>'}</div>` : ""}
       <div>・新聞僅列標題（機器翻譯）與原文連結</div>
       <div>・更新時間：週一至五台灣 06:30、16:30；最近更新 ${esc(upd)}</div></div>`;
 }
