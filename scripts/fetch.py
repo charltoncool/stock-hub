@@ -453,13 +453,18 @@ def translate_news():
         nonlocal fails
         if not batch or fails >= 3:
             return
-        try:
-            for src, dst in zip(batch, _gtx(batch)):
-                TRANS[src] = dst
-        except Exception as e:  # noqa: BLE001
+        for wait in (0, 30, 90):  # 被限流（429）時等一下再試同一批
+            if wait:
+                time.sleep(wait)
+            try:
+                for src, dst in zip(batch, _gtx(batch)):
+                    TRANS[src] = dst
+                break
+            except Exception as e:  # noqa: BLE001
+                print(f"  ! 翻譯失敗: {type(e).__name__}: {str(e)[:80]}")
+        else:
             fails += 1
-            print(f"  ! 翻譯失敗: {type(e).__name__}: {str(e)[:80]}")
-        time.sleep(1.5)
+        time.sleep(3)
     for t in todo:
         if size + len(t) > 3500 or len(batch) >= 40:
             flush(batch)
