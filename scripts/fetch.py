@@ -489,6 +489,27 @@ def news_items(t):
     return [i for i in items if i["title"]]
 
 
+def empty(v):
+    return v is None or (isinstance(v, (dict, list, str)) and len(v) == 0)
+
+
+def keep_old(d, path):
+    """Yahoo 偶爾拒絕連線（Invalid Crumb），抓到空的欄位時沿用上一次的資料，避免個股頁區塊消失。"""
+    if not os.path.exists(path):
+        return d
+    try:
+        with open(path, encoding="utf-8") as f:
+            old = json.load(f)
+    except Exception:  # noqa: BLE001
+        return d
+    kept = [k for k, v in old.items() if not empty(v) and empty(d.get(k))]
+    for k in kept:
+        d[k] = old[k]
+    if kept:
+        d.setdefault("stale", kept)
+    return d
+
+
 def details_for(sym, frame):
     t = yf.Ticker(sym)
     d = {"symbol": sym, "market": STOCKS[sym][0], "name": STOCKS[sym][1]}
@@ -713,6 +734,7 @@ def main():
             try:
                 d = details_for(sym, frames.get(sym))
                 d["updated"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")
+                d = keep_old(d, os.path.join(DETAILS, f"{sym}.json"))
                 write_json(os.path.join(DETAILS, f"{sym}.json"), d)
                 summaries[sym] = summarize_details(d)
             except Exception:  # noqa: BLE001
