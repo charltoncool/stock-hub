@@ -242,3 +242,23 @@ ol.terms li { margin: 4px 0; }
 .terms-box { font-size: 13px; line-height: 1.7; color: #d6dcea; max-height: 52vh; overflow-y: auto; }
 .wn-ok:disabled, .btn:disabled { opacity: .45; }
 .qwarn { margin: 6px 0 8px; padding: 9px 12px; border-radius: 12px; font-size: 12.5px; line-height: 1.6; color: #fed7aa; background: rgba(249, 115, 22, .12); border: 1px solid rgba(249, 115, 22, .55); }
+/* 上下游概念股 */
+.chain { display: flex; flex-direction: column; gap: 8px; }
+.tier { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+.tier.here { border-color: rgba(56, 189, 248, .7); box-shadow: 0 0 0 1px rgba(56, 189, 248, .25) inset; }
+.tier-h { display: flex; gap: 8px; align-items: baseline; margin-bottom: 4px; }
+.tier-h b { color: var(--cyan); font-size: 13px; }
+.tier-h span { color: var(--muted); font-size: 12px; flex: 1; }
+.tier-h em { font-style: normal; font-size: 11px; color: #0b1220; background: var(--cyan); padding: 1px 6px; border-radius: 6px; }
+.tier-r { display: flex; gap: 6px; align-items: flex-start; }
+.tier-r i { font-style: normal; font-size: 11px; color: var(--muted); padding-top: 4px; min-width: 24px; }
+.pill.tw { text-decoration: none; color: inherit; background: rgba(167, 139, 250, .1); }
+.pill.tw small { color: var(--muted); font-size: 10.5px; margin-left: 3px; }
+.pill.me { border-color: var(--cyan); background: rgba(56, 189, 248, .22); }
+.maph { font-size: 12.5px; font-weight: 700; margin: 6px 0 2px; }
+.mapline { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.mapline:last-of-type { border-bottom: 0; }
+/* 更新公告不超出螢幕：內容可捲動、按鈕固定可點 */
+.wn-card { max-height: calc(100vh - 60px); display: flex; flex-direction: column; }
+.wn-list { overflow-y: auto; min-height: 0; }
+.wn-tag { align-self: flex-start; }

@@ -1,5 +1,5 @@
 // 離線快取：程式檔用快取優先，資料檔用網路優先（離線時顯示上次資料）
-const CACHE = "stock-hub-v20";
+const CACHE = "stock-hub-v21";
 const SHELL = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icons/icon-192.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {

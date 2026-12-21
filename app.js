@@ -73,6 +73,7 @@ async function load() {
     const r = await fetch("data/market.json", { cache: "no-cache" });
     if (!r.ok) throw new Error(r.status);
     S.data = await r.json();
+    S.chains = await fetch("data/chains.json", { cache: "no-cache" }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
   } catch (e) {
     $("#view").innerHTML = `<p class="loading">資料載入失敗，請稍後再試。<br><small>${esc(e)}</small></p>`;
     return;
@@ -103,17 +104,11 @@ async function load() {
 }
 
 /* ---------- 版本更新公告：每個版本只跳一次 ---------- */
-const APP_VERSION = "2026.12.21";
+const APP_VERSION = "2026.12.21b";
+// 只放「這一版」的新功能；每次改版整段換掉，不累加
 const CHANGELOG = [
-  ["✅", "每次更新自動檢查資料", "檢查日期是否為最新交易日、漲跌是否異常、有無缺值；舊資料會自動重抓，仍有問題會在「今日」上方以橘色提醒。"],
-  ["⏰", "更新時間提前", "美股收盤後台北 05:40 更新，07:30、09:15 再補跑；日港股 16:30 更新、18:30 補跑。"],
-  ["📝", "更新使用限制與免責聲明", "本工具為個人研究自行製作，條款全文可在右上角 ⓘ 查看；登入時需勾選同意。"],
-  ["📊", "情緒與廣度改用指數成分股", "「今日」的情緒分數、站上月線 %、上漲家數，改以 S&P 500、日經 225、恆生指數成分股計算，樣本更客觀。"],
-  ["➕", "加上漲跌點數", "指數方塊、個股清單與個股頁，除了漲跌 % 也顯示漲跌點數（金額）。"],
-  ["🫧", "資金輪動改為連續播放", "「資金」頁按 ▶，泡泡會平順移動，並拖著淡色殘影，一眼看出題材在四個象限間怎麼移動。"],
-  ["🏦", "新增「機構持股（13F）」", "美股個股頁的籌碼區，可看前十大機構本季加碼或減碼；「排行」也多了「13F 加碼／13F 減碼」。"],
-  ["⏱️", "顯示資料更新時間", "上方標題列會顯示最近一次更新的時間（台灣時間），報價更準時。"],
-  ["⚠️", "強化目標價警語", "「排行 → 目標價空間」與個股評等旁，加上醒目的金色提醒。"],
+  ["🔗", "新增上下游概念股", "個股頁與題材頁可看到產業鏈上、中、下游的海外股與台股概念股；「資金」頁依題材資金流入／流出，帶出對應的台股。"],
+  ["✅", "每次更新自動檢查資料", "日期不是最新交易日會自動重抓，仍有問題會在「今日」上方提醒。"],
 ];
 function whatsNew() {
   if (localStorage.getItem("seenVersion") === APP_VERSION) return;
@@ -121,7 +116,7 @@ function whatsNew() {
   el.className = "whatsnew";
   el.innerHTML = `<div class="wn-card" role="dialog" aria-label="版本更新">
     <div class="wn-tag">版本更新 ${APP_VERSION}</div><h2>海外雷達 有新功能！</h2>
-    ${CHANGELOG.map(([i, t, d]) => `<div class="wn-item"><span>${i}</span><div><b>${t}</b><p>${d}</p></div></div>`).join("")}
+    <div class="wn-list">${CHANGELOG.map(([i, t, d]) => `<div class="wn-item"><span>${i}</span><div><b>${t}</b><p>${d}</p></div></div>`).join("")}</div>
     <button class="wn-ok">知道了</button></div>`;
   document.body.appendChild(el);
   el.querySelector(".wn-ok").onclick = () => { localStorage.setItem("seenVersion", APP_VERSION); el.remove(); };
@@ -249,6 +244,27 @@ function viewToday() {
 }
 const footer = () => `<div class="footer">海外雷達 · 設計 <b>王崇禮</b> · <a href="#about" data-act="about">關於與免責聲明</a></div>`;
 
+/* ---------- 上下游概念股 ---------- */
+const twPill = (code) => {
+  const q = S.chains && S.chains.tw[code], n = (q && q.name) || (S.chains && S.chains.names[code]) || code;
+  const url = `https://tw.stock.yahoo.com/quote/${q ? q.sym : code}`;
+  return `<a class="pill tw" href="${esc(url)}" target="_blank" rel="noopener">${esc(n)}<small>${esc(code)}</small>${q ? ` <span class="${cls(q.chg1d)}">${pct(q.chg1d)}</span>` : ""}</a>`;
+};
+const osPill = (sym, hi) => {
+  const s = S.bySym[sym];
+  return s ? `<span class="pill${hi ? " me" : ""}" data-sym="${esc(sym)}">${esc(s.name)} <span class="${cls(s.chg1d)}">${pct(s.chg1d)}</span></span>` : "";
+};
+function chainHtml(theme, me) {
+  const c = S.chains && S.chains.themes[theme];
+  if (!c) return "";
+  return `<div class="chain">${c.map((t) => `<div class="tier${me && t.os.includes(me) ? " here" : ""}">
+    <div class="tier-h"><b>${esc(t.tier)}</b><span>${esc(t.desc)}</span>${me && t.os.includes(me) ? '<em>本檔位置</em>' : ""}</div>
+    ${t.os.length ? `<div class="tier-r"><i>海外</i><div>${t.os.map((x) => osPill(x, x === me)).join("")}</div></div>` : ""}
+    ${t.tw.length ? `<div class="tier-r"><i>台股</i><div>${t.tw.map(twPill).join("")}</div></div>` : ""}
+  </div>`).join("")}</div>`;
+}
+const CHAIN_NOTE = "上下游概念股為市場常見分類，僅供研究參考，不代表推薦或實際業務往來比重。台股報價取自 Yahoo，點名稱可看台股報價。";
+
 /* ---------- 資金（泡泡圖） ---------- */
 const BW = 360, BH = 380, BP = 30;
 // 每一天的題材位置；回放時所有天共用同一把尺，泡泡移動才有意義
@@ -356,6 +372,16 @@ function viewFlow() {
     </div>` : ""}
   </div>
   <p class="note">美日港沒有每日公布的法人買賣超，這裡以「成交金額 × 漲跌強度」推估資金方向（量價推估，美元）。橫軸＝近 5 日淨流入占成交金額比例，縱軸＝今日資金相對前 5 日平均的變化（加速或放緩）。大盤 ETF 不列入。按 ▶ 連續回放近三週輪動，泡泡後方的淡色尾巴是前兩天的移動軌跡；也可拖曳時間軸。點泡泡看成分股。</p>`;
+  if (S.chains && off === 0) {
+    const tw = (t) => [...new Set((S.chains.themes[t.name] || []).flatMap((x) => x.tw))];
+    const withTw = byF.filter((t) => tw(t).length);
+    const ins = withTw.filter((t) => t.f5 > 0).slice(0, 3), outs = withTw.filter((t) => t.f5 < 0).slice(-3).reverse();
+    const line = (t) => `<div class="mapline"><div><span class="pill" data-theme="${esc(t.name)}" data-mkt="${S.market}">${esc(t.name)} <span class="${cls(t.f5)}">${usd(t.f5)}</span></span></div><div>${tw(t).sort((a, b) => ((S.chains.tw[b] || {}).chg1d ?? -99) - ((S.chains.tw[a] || {}).chg1d ?? -99)).slice(0, 6).map(twPill).join("")}${tw(t).length > 6 ? `<span class="pill" data-theme="${esc(t.name)}" data-mkt="${S.market}">更多 ${tw(t).length - 6} 檔 ›</span>` : ""}</div></div>`;
+    if (ins.length || outs.length) h += `<h2><span class="t">資金流向 × 台股概念股</span><small>近5日</small></h2><div class="card">
+      ${ins.length ? `<div class="maph up">▲ 資金流入題材</div>${ins.map(line).join("")}` : ""}
+      ${outs.length ? `<div class="maph down">▼ 資金流出題材</div>${outs.map(line).join("")}` : ""}
+      <p class="note" style="margin:6px 0 0">依海外題材近 5 日推估資金排名，帶出對應的台股概念股（台股漲跌為最近交易日）。點題材看完整上下游。${CHAIN_NOTE}</p></div>`;
+  }
   const mxf = Math.max(...byF.map((t) => Math.abs(t.f5))) || 1;
   h += `<h2><span class="t">題材資金排行</span><small>近5日推估淨流入</small></h2><div class="card">`;
   h += byF.map((t, i) => `<div class="row" data-theme="${esc(t.name)}" data-mkt="${S.market}">
@@ -693,6 +719,10 @@ function chartBlock() {
 function detail(s, d) {
   const i = d.info || {}, st = streak(s.flows);
   let h = chartBlock();
+  const ths = (S.themeOf[s.symbol] || []).filter((t) => S.chains && S.chains.themes[t]);
+  if (ths.length) {
+    h += `<h3>上下游概念股</h3>${ths.map((t) => `<div class="muted" style="margin:6px 2px">題材：<span class="pill" data-theme="${esc(t)}">${esc(t)}</span></div>${chainHtml(t, s.symbol)}`).join("")}<p class="note">${CHAIN_NOTE}</p>`;
+  }
   h += `<h3>量價與資金</h3><div class="card" style="padding:4px 14px">
     <div class="mrow"><span>推估資金 · 今日</span><b class="${cls(s.flow1d)}">${usd(s.flow1d)}</b></div>
     <div class="mrow"><span>推估資金 · 近 5 日</span><b class="${cls(s.flow5d)}">${usd(s.flow5d)}</b></div>
@@ -792,7 +822,8 @@ function openTheme(name, mkt = "ALL") {
       <div class="tile"><div class="n">5日資金</div><div class="v ${cls(t.f5)}" style="font-size:14px">${usd(t.f5)}</div></div>
     </div>
     <h3>成分股（依近 5 日資金）</h3><div class="card">${mem.map((s) => stockRow(s, `<span class="${cls(s.flow5d)}">${usd(s.flow5d)}</span><br>今 ${usd(s.flow1d)}`)).join("")}</div>
-    <p class="note">資金為量價推估（成交金額 × 漲跌強度），美元計。</p>`;
+    <p class="note">資金為量價推估（成交金額 × 漲跌強度），美元計。</p>
+    ${chainHtml(name) ? `<h3>上下游概念股（含台股）</h3>${chainHtml(name)}<p class="note">${CHAIN_NOTE}</p>` : ""}`;
 }
 
 function closeSheet() {
