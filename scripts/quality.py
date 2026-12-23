@@ -76,6 +76,10 @@ def report(market, truth, expected_count):
                  if i.get("group") in MK and i.get("symbol") != "^VIX" and i.get("chg1d") is not None and abs(i["chg1d"]) > 8]
     blanks = [s["symbol"] for s in stocks if _bad(s.get("price")) or _bad(s.get("chg1d"))]
     missing = market.get("missing", [])
+    for m, v in (market.get("markets") or {}).items():
+        if m in mk and v.get("breadthSrc") != "App 追蹤股" and v.get("total", 0) < 50:
+            mk[m]["ok"] = False
+            mk[m]["breadthBad"] = True
     ok = all(v["ok"] for v in mk.values()) and not blanks and len(stocks) >= expected_count * 0.9
     return {"checkedAt": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"), "ok": ok, "markets": mk,
             "outliers": outliers, "blanks": blanks, "missing": missing, "count": len(stocks), "expectedCount": expected_count}

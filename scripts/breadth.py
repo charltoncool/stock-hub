@@ -135,9 +135,14 @@ def breadth():
                 closes[s] = c
         if not closes:
             continue
-        last = max(c.index[-1] for c in closes.values())
-        # 只計入最新交易日有報價的股票，避免停牌或資料缺漏的股票扭曲上漲家數
-        rows = {s: c for s, c in closes.items() if c.index[-1] == last}
+        # 以「至少八成成分股都有報價」的最新一天為準；個別股票多出盤中或少了最後一天都不影響
+        ends = sorted((c.index[-1] for c in closes.values()), reverse=True)
+        last = ends[min(len(ends) - 1, int(len(ends) * 0.8))]
+        rows = {s: c[c.index <= last] for s, c in closes.items()}
+        rows = {s: c for s, c in rows.items() if len(c) >= 21 and c.index[-1] == last}
+        if len(rows) < len(syms) * 0.5:
+            print(f"{LABEL[m]} 有效樣本只有 {len(rows)} 檔，不採用")
+            continue
         up = sum(1 for c in rows.values() if c.iloc[-1] > c.iloc[-2])
         down = sum(1 for c in rows.values() if c.iloc[-1] < c.iloc[-2])
         b20 = sum(1 for c in rows.values() if c.iloc[-1] > c.iloc[-20:].mean())
