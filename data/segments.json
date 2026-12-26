@@ -174,5 +174,805 @@
 13.5
 ]
 ]
+},
+"ARM": {
+"fy": "2026-03-31",
+"form": "20-F",
+"acc": "0001973239-26-000097",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Royalty",
+53.1
+],
+[
+"License And Other Revenue",
+46.9
+]
+]
+},
+"LRCX": {
+"fy": "2026-06-28",
+"form": "10-K",
+"acc": "0000707549-26-000037",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"System",
+64.1
+],
+[
+"Customer Supportand Other",
+35.9
+]
+]
+},
+"ORCL": {
+"fy": "2026-05-31",
+"form": "10-K",
+"acc": "0001193125-26-277521",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Software Revenues",
+36.4
+],
+[
+"Software Support",
+29.4
+]
+]
+},
+"CRM": {
+"fy": "2026-01-31",
+"form": "10-K",
+"acc": "0001108524-26-000060",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Agentforce Service",
+23.6
+],
+[
+"Agentforce Sales",
+21.7
+]
+]
+},
+"SNOW": {
+"fy": "2026-01-31",
+"form": "10-K",
+"acc": "0001640147-26-000008",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Product",
+95.5
+],
+[
+"Professional Services And Other",
+4.5
+]
+]
+},
+"CRWD": {
+"fy": "2026-01-31",
+"form": "10-K",
+"acc": "0001535527-26-000010",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Subscription And Circulation",
+94.9
+],
+[
+"Professional Services",
+5.1
+]
+]
+},
+"PANW": {
+"fy": "2026-07-31",
+"form": "10-K",
+"acc": "0001327567-26-000023",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Subscription",
+54.3
+],
+[
+"Support",
+25.8
+]
+]
+},
+"ADBE": {
+"fy": "2025-11-28",
+"form": "10-K",
+"acc": "0000796343-26-000003",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Subscription Revenue",
+96.4
+],
+[
+"Service Other",
+2.3
+]
+]
+},
+"ANET": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001596532-26-000013",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Product",
+84.1
+],
+[
+"Service",
+15.9
+]
+]
+},
+"VRT": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001674101-26-000008",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Product Excluding Spares",
+80.2
+],
+[
+"Services And Spares",
+19.8
+]
+]
+},
+"VST": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001692819-26-000006",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Retail Energy Charge In ERCOT",
+51.0
+],
+[
+"Retail Energy Charge In Northeast Midwest",
+23.1
+]
+]
+},
+"LLY": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0000059478-26-000013",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Product",
+93.5
+],
+[
+"Collaborationand Other Revenue",
+6.5
+]
+]
+},
+"NVO": {
+"fy": "2025-12-31",
+"form": "20-F",
+"acc": "0000353278-26-000012",
+"axis": "SegmentsAxis",
+"items": [
+[
+"Obesity And Diabetes Care",
+93.7
+],
+[
+"Rare Disease",
+6.3
+]
+]
+},
+"BRK-B": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001193125-26-083899",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Other Retail And Wholesale Distribution",
+24.5
+],
+[
+"Service",
+14.9
+]
+]
+},
+"COST": {
+"fy": "2026-08-30",
+"form": "10-K",
+"acc": "0000909832-26-000093",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Foodand Sundries",
+38.5
+],
+[
+"Non Foods",
+25.5
+]
+]
+},
+"WMT": {
+"fy": "2026-01-31",
+"form": "10-K",
+"acc": "0000104169-26-000055",
+"axis": "StatementBusinessSegmentsAxis",
+"items": [
+[
+"Walmart US",
+68.4
+],
+[
+"Walmart International",
+18.5
+]
+]
+},
+"MSTR": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001050446-26-000020",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Product Support",
+42.8
+],
+[
+"Subscription And Circulation",
+36.8
+]
+]
+},
+"COIN": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001679788-26-000015",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Bank Servicing",
+56.5
+],
+[
+"Subscription And Circulation Stablecoin",
+18.8
+]
+]
+},
+"AA": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001193125-26-077167",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Aluminum",
+66.4
+],
+[
+"Alumina",
+28.5
+]
+]
+},
+"AAL": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0000006201-26-000014",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Passenger Travel",
+83.5
+],
+[
+"Product And Service Other",
+7.6
+]
+]
+},
+"AAOI": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001437749-26-005875",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"CATV",
+53.8
+],
+[
+"Data Center",
+42.9
+]
+]
+},
+"AEHR": {
+"fy": "2026-05-29",
+"form": "10-K",
+"acc": "0001654954-26-006919",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Systems",
+57.3
+],
+[
+"Contactors",
+29.8
+]
+]
+},
+"AMKR": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001047127-26-000014",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Advanced Products",
+82.8
+],
+[
+"Mainstream Products",
+17.2
+]
+]
+},
+"AXTI": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001437749-26-008612",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Substrates",
+66.7
+],
+[
+"Raw Materials And Other",
+33.3
+]
+]
+},
+"BA": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001628280-26-004357",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Product",
+84.2
+],
+[
+"Service",
+15.8
+]
+]
+},
+"BE": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001628280-26-006516",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Product",
+75.7
+],
+[
+"Service",
+11.3
+]
+]
+},
+"COHR": {
+"fy": "2026-06-30",
+"form": "10-K",
+"acc": "0000820318-26-000020",
+"axis": "StatementBusinessSegmentsAxis",
+"items": [
+[
+"Datacenter And Communications Segment",
+74.1
+],
+[
+"Industrial Segment",
+25.9
+]
+]
+},
+"CRCL": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001876042-26-000062",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Subscription And Services",
+77.2
+],
+[
+"Transaction Revenue",
+22.2
+]
+]
+},
+"DELL": {
+"fy": "2026-01-30",
+"form": "10-K",
+"acc": "0001571996-26-000008",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Product",
+79.6
+],
+[
+"Service",
+20.4
+]
+]
+},
+"FCX": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0000831259-26-000012",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Copper Cathode",
+31.4
+],
+[
+"Copper In Concentrates",
+24.3
+]
+]
+},
+"GEV": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001996810-26-000015",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Product",
+55.0
+],
+[
+"Service",
+45.0
+]
+]
+},
+"GLW": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0000024741-26-000124",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Optical Communications",
+40.1
+],
+[
+"Display Products",
+19.0
+]
+]
+},
+"GOOG": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001652044-26-000018",
+"axis": "StatementBusinessSegmentsAxis",
+"items": [
+[
+"Google Services",
+85.1
+],
+[
+"Google Cloud",
+14.6
+]
+]
+},
+"HOOD": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001783879-26-000023",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Transaction Based Revenues",
+58.8
+],
+[
+"Cryptocurrencies",
+20.1
+]
+]
+},
+"IBM": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0000051143-26-000010",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Product",
+53.4
+],
+[
+"Technology Service",
+45.5
+]
+]
+},
+"IREN": {
+"fy": "2026-06-30",
+"form": "10-K",
+"acc": "0001878848-26-000052",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Bitcoin Mining",
+81.8
+],
+[
+"AI Cloud Services",
+18.2
+]
+]
+},
+"KLAC": {
+"fy": "2026-06-30",
+"form": "10-K",
+"acc": "0000319201-26-000027",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Wafer Inspection",
+48.8
+],
+[
+"Service",
+23.0
+]
+]
+},
+"MRNA": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001682852-26-000033",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Product Sales",
+93.5
+],
+[
+"Stand Ready Manufacturing Revenue",
+4.1
+]
+]
+},
+"MRVL": {
+"fy": "2026-01-31",
+"form": "10-K",
+"acc": "0001835632-26-000011",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Data Center",
+74.4
+],
+[
+"Communications And Other",
+25.6
+]
+]
+},
+"NCLH": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001104659-26-022067",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Passenger",
+68.0
+],
+[
+"Onboard And Other",
+32.0
+]
+]
+},
+"NKE": {
+"fy": "2026-05-31",
+"form": "10-K",
+"acc": "0000320187-26-000088",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Footwear",
+65.8
+],
+[
+"Apparel",
+29.1
+]
+]
+},
+"ONON": {
+"fy": "2025-12-31",
+"form": "20-F",
+"acc": "0001858985-26-000008",
+"axis": "ProductsAndServicesAxis",
+"items": [
+[
+"Shoes",
+93.0
+],
+[
+"Apparel",
+5.6
+]
+]
+},
+"PYPL": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001633917-26-000024",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Transaction Revenue",
+89.8
+],
+[
+"Revenues From Other Value Added Services",
+10.2
+]
+]
+},
+"SBUX": {
+"fy": "2026-09-27",
+"form": "10-K",
+"acc": "0000829224-26-000162",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Beverage",
+59.1
+],
+[
+"Other Products",
+21.3
+]
+]
+},
+"SHOP": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001594805-26-000007",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Service",
+76.2
+],
+[
+"Subscription And Circulation",
+23.8
+]
+]
+},
+"SNDK": {
+"fy": "2026-07-03",
+"form": "10-K",
+"acc": "0001628280-26-057406",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Edge",
+60.1
+],
+[
+"Datacenter",
+25.4
+]
+]
+},
+"TEM": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001193125-26-066961",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Diagnostics",
+75.1
+],
+[
+"Insights Product",
+20.3
+]
+]
+},
+"U": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001810806-26-000011",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Grow Solutions",
+66.4
+],
+[
+"Create Solutions",
+33.6
+]
+]
+},
+"UAL": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0000100517-26-000023",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Passenger",
+90.5
+],
+[
+"Product And Service Other",
+6.5
+]
+]
+},
+"WDC": {
+"fy": "2026-07-03",
+"form": "10-K",
+"acc": "0001628280-26-057139",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Cloud",
+88.9
+],
+[
+"Client Devices",
+5.6
+]
+]
 }
 }
