@@ -262,3 +262,9 @@ ol.terms li { margin: 4px 0; }
 .wn-card { max-height: calc(100vh - 60px); display: flex; flex-direction: column; }
 .wn-list { overflow-y: auto; min-height: 0; }
 .wn-tag { align-self: flex-start; }
+.biz { font-size: 13px; margin: 3px 0 5px; color: #c7d0e3; line-height: 1.6; }
+.biz b { color: var(--text); font-weight: 600; }
+.biz .num { color: var(--cyan); margin-left: 2px; }
+.biz i { font-style: normal; color: var(--muted); margin: 0 5px; }
+.biz small { display: block; color: var(--muted); font-size: 11px; }
+.biz.muted { color: var(--muted); font-size: 12px; }

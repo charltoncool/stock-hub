@@ -8,11 +8,13 @@
 "items": [
 [
 "Server Products And Cloud Services",
-39.0
+39.0,
+"伺服器產品與雲端（Azure）"
 ],
 [
 "Microsoft Three Six Five Commercial Products And Cloud Services",
-30.7
+30.7,
+"Microsoft 365 商用"
 ]
 ]
 },
@@ -25,11 +27,13 @@
 "items": [
 [
 "Wafer",
-85.9
+85.9,
+"晶圓"
 ],
 [
 "Others",
-14.1
+14.1,
+"其他"
 ]
 ]
 },
@@ -42,11 +46,13 @@
 "items": [
 [
 "Online stores",
-37.6
+37.6,
+"線上商店"
 ],
 [
 "Third-party seller services",
-24.0
+24.0,
+"第三方賣家服務"
 ]
 ]
 },
@@ -59,11 +65,13 @@
 "items": [
 [
 "Compute",
-75.2
+75.2,
+"資料中心運算"
 ],
 [
 "Networking",
-14.5
+14.5,
+"資料中心網通"
 ]
 ]
 },
@@ -76,11 +84,13 @@
 "items": [
 [
 "iPhone",
-53.1
+53.1,
+"iPhone"
 ],
 [
 "Services",
-25.8
+25.8,
+"服務"
 ]
 ]
 },
@@ -93,11 +103,13 @@
 "items": [
 [
 "NXE",
-31.9
+31.9,
+"EUV 曝光機（NXE）"
 ],
 [
 "ArF immersion",
-31.5
+31.5,
+"ArF 浸潤式曝光機"
 ]
 ]
 },
@@ -110,11 +122,13 @@
 "items": [
 [
 "Google Services",
-85.1
+85.1,
+"Google 服務（搜尋、YouTube 等）"
 ],
 [
 "Google Cloud",
-14.6
+14.6,
+"Google 雲端"
 ]
 ]
 },
@@ -127,11 +141,13 @@
 "items": [
 [
 "Family of Apps",
-98.9
+98.9,
+"社群 App（FB、IG 等）"
 ],
 [
 "Reality Labs",
-1.1
+1.1,
+"Reality Labs（VR／AR）"
 ]
 ]
 },
@@ -144,11 +160,13 @@
 "items": [
 [
 "Products",
-80.2
+80.2,
+"產品"
 ],
 [
 "Subscriptions and services",
-19.8
+19.8,
+"訂閱與服務"
 ]
 ]
 },
@@ -161,11 +179,13 @@
 "items": [
 [
 "DRAM",
-75.6
+75.6,
+"DRAM"
 ],
 [
 "NAND",
-23.9
+23.9,
+"NAND 快閃記憶體"
 ]
 ]
 },
@@ -178,11 +198,13 @@
 "items": [
 [
 "Automotive sales",
-69.4
+69.4,
+"汽車銷售"
 ],
 [
 "Energy generation and storage",
-13.5
+13.5,
+"能源發電與儲能"
 ]
 ]
 },
@@ -195,11 +217,13 @@
 "items": [
 [
 "Royalty",
-53.1
+53.1,
+"權利金"
 ],
 [
 "License and Other Revenue",
-46.9
+46.9,
+"授權及其他"
 ]
 ]
 },
@@ -212,11 +236,13 @@
 "items": [
 [
 "Systems Revenue",
-64.1
+64.1,
+"設備銷售"
 ],
 [
 "Customer support-related revenue and other",
-35.9
+35.9,
+"客戶支援服務及其他"
 ]
 ]
 },
@@ -229,11 +255,13 @@
 "items": [
 [
 "Software Revenues",
-36.4
+36.4,
+"軟體授權"
 ],
 [
 "Software Support",
-29.4
+29.4,
+"軟體維護"
 ]
 ]
 },
@@ -246,11 +274,13 @@
 "items": [
 [
 "Agentforce Service",
-23.6
+23.6,
+"Agentforce 服務雲"
 ],
 [
 "Agentforce Sales",
-21.7
+21.7,
+"Agentforce 銷售雲"
 ]
 ]
 },
@@ -263,11 +293,13 @@
 "items": [
 [
 "Product revenue",
-95.5
+95.5,
+"產品（用量計費）"
 ],
 [
 "Professional services and other revenue",
-4.5
+4.5,
+"專業服務及其他"
 ]
 ]
 },
@@ -280,11 +312,13 @@
 "items": [
 [
 "Subscription cost of revenue",
-94.9
+94.9,
+"訂閱"
 ],
 [
 "Professional services cost of revenue",
-5.1
+5.1,
+"專業服務"
 ]
 ]
 },
@@ -297,11 +331,13 @@
 "items": [
 [
 "Subscription",
-54.3
+54.3,
+"訂閱"
 ],
 [
 "Support",
-25.8
+25.8,
+"維護支援"
 ]
 ]
 },
@@ -314,11 +350,13 @@
 "items": [
 [
 "Subscription",
-96.4
+96.4,
+"訂閱"
 ],
 [
 "Services and other",
-2.3
+2.3,
+"服務及其他"
 ]
 ]
 },
@@ -331,11 +369,13 @@
 "items": [
 [
 "Product",
-84.1
+84.1,
+"產品"
 ],
 [
 "Service",
-15.9
+15.9,
+"服務"
 ]
 ]
 },
@@ -348,11 +388,13 @@
 "items": [
 [
 "Products",
-80.2
+80.2,
+"產品"
 ],
 [
 "Services & spares",
-19.8
+19.8,
+"服務與備品"
 ]
 ]
 },
@@ -365,11 +407,13 @@
 "items": [
 [
 "Retail energy charge in ERCOT",
-51.0
+51.0,
+"德州零售電力"
 ],
 [
 "Retail energy charge in Northeast/Midwest",
-23.1
+23.1,
+"東北／中西部零售電力"
 ]
 ]
 },
@@ -382,11 +426,13 @@
 "items": [
 [
 "Net product revenue",
-93.5
+93.5,
+"藥品銷售"
 ],
 [
 "Collaboration and Other Revenue",
-6.5
+6.5,
+"合作及其他收入"
 ]
 ]
 },
@@ -399,11 +445,13 @@
 "items": [
 [
 "Obesity and Diabetes care",
-93.7
+93.7,
+"糖尿病與肥胖治療"
 ],
 [
 "Rare disease",
-6.3
+6.3,
+"罕見疾病"
 ]
 ]
 },
@@ -416,11 +464,13 @@
 "items": [
 [
 "Other Retail And Wholesale Distribution",
-24.5
+24.5,
+"零售與批發"
 ],
 [
 "Service",
-14.9
+14.9,
+"服務"
 ]
 ]
 },
@@ -433,11 +483,13 @@
 "items": [
 [
 "Food and Sundries",
-38.5
+38.5,
+"食品與雜貨"
 ],
 [
 "Non-Foods",
-25.5
+25.5,
+"非食品"
 ]
 ]
 },
@@ -450,11 +502,13 @@
 "items": [
 [
 "Walmart U.S.",
-68.4
+68.4,
+"沃爾瑪美國"
 ],
 [
 "Walmart International",
-18.5
+18.5,
+"沃爾瑪國際"
 ]
 ]
 },
@@ -467,11 +521,13 @@
 "items": [
 [
 "Product support",
-42.8
+42.8,
+"產品維護"
 ],
 [
 "Subscription services",
-36.8
+36.8,
+"訂閱服務"
 ]
 ]
 },
@@ -484,13 +540,16 @@
 "items": [
 [
 "Bank Servicing",
-56.5
+56.5,
+"Bank Servicing"
 ],
 [
 "Stablecoin revenue",
-18.8
+18.8,
+"穩定幣收入"
 ]
-]
+],
+"hide": true
 },
 "AA": {
 "v": 2,
@@ -501,11 +560,13 @@
 "items": [
 [
 "Aluminum",
-66.4
+66.4,
+"鋁"
 ],
 [
 "Alumina",
-28.5
+28.5,
+"氧化鋁"
 ]
 ]
 },
@@ -518,11 +579,13 @@
 "items": [
 [
 "Passenger travel",
-83.5
+83.5,
+"客運"
 ],
 [
 "Other",
-7.6
+7.6,
+"其他"
 ]
 ]
 },
@@ -535,11 +598,13 @@
 "items": [
 [
 "CATV",
-53.8
+53.8,
+"有線電視"
 ],
 [
 "Data Center",
-42.9
+42.9,
+"資料中心"
 ]
 ]
 },
@@ -552,11 +617,13 @@
 "items": [
 [
 "Systems",
-57.3
+57.3,
+"測試設備"
 ],
 [
 "Contactors",
-29.8
+29.8,
+"測試接觸器"
 ]
 ]
 },
@@ -569,11 +636,13 @@
 "items": [
 [
 "Advanced Products",
-82.8
+82.8,
+"先進封裝"
 ],
 [
 "Mainstream Products",
-17.2
+17.2,
+"主流封裝"
 ]
 ]
 },
@@ -586,11 +655,13 @@
 "items": [
 [
 "Substrates",
-66.7
+66.7,
+"基板"
 ],
 [
 "Raw Materials and Other",
-33.3
+33.3,
+"原料及其他"
 ]
 ]
 },
@@ -603,11 +674,13 @@
 "items": [
 [
 "Sales of products",
-84.2
+84.2,
+"產品銷售"
 ],
 [
 "Sales of services",
-15.8
+15.8,
+"服務"
 ]
 ]
 },
@@ -620,11 +693,13 @@
 "items": [
 [
 "Product",
-75.7
+75.7,
+"產品"
 ],
 [
 "Service",
-11.3
+11.3,
+"服務"
 ]
 ]
 },
@@ -637,11 +712,13 @@
 "items": [
 [
 "Datacenter & Communications",
-74.1
+74.1,
+"資料中心與通訊"
 ],
 [
 "Industrial",
-25.9
+25.9,
+"工業雷射與材料"
 ]
 ]
 },
@@ -654,11 +731,13 @@
 "items": [
 [
 "Subscription and services",
-77.2
+77.2,
+"訂閱與服務"
 ],
 [
 "Transaction revenue",
-22.2
+22.2,
+"交易收入"
 ]
 ]
 },
@@ -671,11 +750,13 @@
 "items": [
 [
 "Products",
-79.6
+79.6,
+"產品"
 ],
 [
 "Services",
-20.4
+20.4,
+"服務"
 ]
 ]
 },
@@ -688,11 +769,13 @@
 "items": [
 [
 "Cathode",
-31.4
+31.4,
+"陰極銅"
 ],
 [
 "Concentrate",
-24.3
+24.3,
+"銅精礦"
 ]
 ]
 },
@@ -705,11 +788,13 @@
 "items": [
 [
 "Equipment",
-55.0
+55.0,
+"設備銷售"
 ],
 [
 "Services",
-45.0
+45.0,
+"服務"
 ]
 ]
 },
@@ -722,11 +807,13 @@
 "items": [
 [
 "Optical Communications",
-40.1
+40.1,
+"光通訊"
 ],
 [
 "Display products",
-19.0
+19.0,
+"顯示器玻璃"
 ]
 ]
 },
@@ -739,11 +826,13 @@
 "items": [
 [
 "Google Services",
-85.1
+85.1,
+"Google 服務（搜尋、YouTube 等）"
 ],
 [
 "Google Cloud",
-14.6
+14.6,
+"Google 雲端"
 ]
 ]
 },
@@ -756,11 +845,13 @@
 "items": [
 [
 "Transaction-based revenues",
-58.8
+58.8,
+"交易收入"
 ],
 [
 "Cryptocurrencies",
-20.1
+20.1,
+"加密貨幣交易"
 ]
 ]
 },
@@ -773,11 +864,13 @@
 "items": [
 [
 "Sales",
-53.4
+53.4,
+"軟硬體銷售"
 ],
 [
 "Services",
-45.5
+45.5,
+"服務"
 ]
 ]
 },
@@ -790,11 +883,13 @@
 "items": [
 [
 "Bitcoin Mining",
-81.8
+81.8,
+"比特幣挖礦"
 ],
 [
 "AI Cloud",
-18.2
+18.2,
+"AI 雲端"
 ]
 ]
 },
@@ -807,11 +902,13 @@
 "items": [
 [
 "Wafer Inspection",
-48.8
+48.8,
+"晶圓檢測"
 ],
 [
 "Service",
-23.0
+23.0,
+"服務"
 ]
 ]
 },
@@ -824,11 +921,13 @@
 "items": [
 [
 "Net product sales",
-93.5
+93.5,
+"產品銷售"
 ],
 [
 "Stand-ready manufacturing revenue",
-4.1
+4.1,
+"產能待命收入"
 ]
 ]
 },
@@ -841,11 +940,13 @@
 "items": [
 [
 "Data center",
-74.4
+74.4,
+"資料中心"
 ],
 [
 "Communications and other",
-25.6
+25.6,
+"通訊及其他"
 ]
 ]
 },
@@ -858,11 +959,13 @@
 "items": [
 [
 "Passenger ticket",
-68.0
+68.0,
+"船票"
 ],
 [
 "Onboard and other",
-32.0
+32.0,
+"船上消費及其他"
 ]
 ]
 },
@@ -875,11 +978,13 @@
 "items": [
 [
 "Footwear",
-65.8
+65.8,
+"鞋類"
 ],
 [
 "Apparel",
-29.1
+29.1,
+"服飾"
 ]
 ]
 },
@@ -892,11 +997,13 @@
 "items": [
 [
 "Shoes",
-93.0
+93.0,
+"鞋類"
 ],
 [
 "Apparel",
-5.6
+5.6,
+"服飾"
 ]
 ]
 },
@@ -909,11 +1016,13 @@
 "items": [
 [
 "Transaction revenues",
-89.8
+89.8,
+"交易收入"
 ],
 [
 "Revenues from other value added services",
-10.2
+10.2,
+"其他加值服務"
 ]
 ]
 },
@@ -926,11 +1035,13 @@
 "items": [
 [
 "Beverage Member",
-59.1
+59.1,
+"飲料"
 ],
 [
 "Other Products Member",
-21.3
+21.3,
+"其他商品"
 ]
 ]
 },
@@ -943,11 +1054,13 @@
 "items": [
 [
 "Merchant solutions",
-76.2
+76.2,
+"商家金流服務"
 ],
 [
 "Subscription solutions",
-23.8
+23.8,
+"訂閱方案"
 ]
 ]
 },
@@ -960,11 +1073,13 @@
 "items": [
 [
 "Edge",
-60.1
+60.1,
+"終端裝置（手機、PC）"
 ],
 [
 "Datacenter",
-25.4
+25.4,
+"資料中心"
 ]
 ]
 },
@@ -977,11 +1092,13 @@
 "items": [
 [
 "Diagnostics",
-75.1
+75.1,
+"基因檢測"
 ],
 [
 "Insights Product",
-20.3
+20.3,
+"數據授權"
 ]
 ]
 },
@@ -994,11 +1111,13 @@
 "items": [
 [
 "Grow Solutions",
-66.4
+66.4,
+"廣告變現（Grow）"
 ],
 [
 "Create Solutions",
-33.6
+33.6,
+"開發工具（Create）"
 ]
 ]
 },
@@ -1011,11 +1130,13 @@
 "items": [
 [
 "Passenger revenue",
-90.5
+90.5,
+"客運"
 ],
 [
 "Other operating revenue",
-6.5
+6.5,
+"其他營業收入"
 ]
 ]
 },
@@ -1028,11 +1149,13 @@
 "items": [
 [
 "Cloud",
-88.9
+88.9,
+"雲端儲存"
 ],
 [
 "Client Devices",
-5.6
+5.6,
+"終端裝置"
 ]
 ]
 },
@@ -1045,11 +1168,13 @@
 "items": [
 [
 "Datacenter",
-48.0
+48.0,
+"資料中心"
 ],
 [
 "Client and Gaming",
-42.0
+42.0,
+"PC 與遊戲"
 ]
 ]
 },
@@ -1062,11 +1187,13 @@
 "items": [
 [
 "QCT",
-86.3
+86.3,
+"晶片（QCT）"
 ],
 [
 "QTL",
-12.9
+12.9,
+"專利授權（QTL）"
 ]
 ]
 },
@@ -1079,11 +1206,13 @@
 "items": [
 [
 "CCG",
-61.0
+61.0,
+"PC 客戶端（CCG）"
 ],
 [
 "Intel Foundry",
-33.7
+33.7,
+"晶圓代工"
 ]
 ]
 },
@@ -1096,11 +1225,13 @@
 "items": [
 [
 "Government Operating Segment",
-53.7
+53.7,
+"政府客戶"
 ],
 [
 "Commercial",
-46.3
+46.3,
+"商業客戶"
 ]
 ]
 },
@@ -1113,11 +1244,13 @@
 "items": [
 [
 "UnitedHealthcare",
-77.1
+77.1,
+"聯合健康保險"
 ],
 [
 "Optum Health",
-22.8
+22.8,
+"Optum 醫療服務"
 ]
 ]
 },
@@ -1130,11 +1263,13 @@
 "items": [
 [
 "Energy Storage",
-52.7
+52.7,
+"儲能（鋰）"
 ],
 [
 "Specialties",
-26.6
+26.6,
+"特用化學品"
 ]
 ]
 },
@@ -1147,11 +1282,13 @@
 "items": [
 [
 "USCS",
-37.8
+37.8,
+"美國消費者服務（USCS）"
 ],
 [
 "CS",
-28.7
+28.7,
+"商業服務（CS）"
 ]
 ]
 },
@@ -1164,11 +1301,13 @@
 "items": [
 [
 "Systems",
-66.5
+66.5,
+"光通訊系統"
 ],
 [
 "Components",
-33.5
+33.5,
+"光元件"
 ]
 ]
 },
@@ -1181,11 +1320,13 @@
 "items": [
 [
 "IS",
-46.8
+46.8,
+"機構證券（IS）"
 ],
 [
 "WM",
-44.9
+44.9,
+"財富管理（WM）"
 ]
 ]
 },
@@ -1198,11 +1339,13 @@
 "items": [
 [
 "Nebius",
-90.7
+90.7,
+"Nebius AI 雲端"
 ],
 [
 "TripleTen",
-10.2
+10.2,
+"TripleTen 線上教育"
 ]
 ]
 }

@@ -1,0 +1,53 @@
+"""業務名稱中文對照。key 可以是「英文名稱」或「代號|英文名稱」（同名在不同公司意思不同時用）。"""
+ZH = {
+    "AI Cloud": "AI 雲端", "Advanced Products": "先進封裝", "Agentforce Sales": "Agentforce 銷售雲",
+    "Agentforce Service": "Agentforce 服務雲", "Alumina": "氧化鋁", "Aluminum": "鋁", "Apparel": "服飾",
+    "ArF immersion": "ArF 浸潤式曝光機", "Automotive sales": "汽車銷售", "Beverage Member": "飲料",
+    "Bitcoin Mining": "比特幣挖礦", "CATV": "有線電視", "CCG": "PC 客戶端（CCG）", "AXP|CS": "商業服務（CS）",
+    "Cathode": "陰極銅", "Client Devices": "終端裝置", "Client and Gaming": "PC 與遊戲", "WDC|Cloud": "雲端儲存",
+    "Collaboration and Other Revenue": "合作及其他收入", "PLTR|Commercial": "商業客戶",
+    "Communications and other": "通訊及其他", "LITE|Components": "光元件", "NVDA|Compute": "資料中心運算",
+    "Concentrate": "銅精礦", "Contactors": "測試接觸器", "Create Solutions": "開發工具（Create）",
+    "Cryptocurrencies": "加密貨幣交易", "Customer support-related revenue and other": "客戶支援服務及其他",
+    "DRAM": "DRAM", "Data Center": "資料中心", "Data center": "資料中心", "Datacenter": "資料中心",
+    "Datacenter & Communications": "資料中心與通訊", "Diagnostics": "基因檢測", "Display products": "顯示器玻璃",
+    "SNDK|Edge": "終端裝置（手機、PC）", "Energy Storage": "儲能（鋰）", "Energy generation and storage": "能源發電與儲能",
+    "GEV|Equipment": "設備銷售", "Family of Apps": "社群 App（FB、IG 等）", "Food and Sundries": "食品與雜貨",
+    "Footwear": "鞋類", "Google Cloud": "Google 雲端", "Google Services": "Google 服務（搜尋、YouTube 等）",
+    "Government Operating Segment": "政府客戶", "Grow Solutions": "廣告變現（Grow）", "MS|IS": "機構證券（IS）",
+    "COHR|Industrial": "工業雷射與材料", "Insights Product": "數據授權", "Intel Foundry": "晶圓代工",
+    "License and Other Revenue": "授權及其他", "Mainstream Products": "主流封裝", "Merchant solutions": "商家金流服務",
+    "Microsoft Three Six Five Commercial Products And Cloud Services": "Microsoft 365 商用", "NAND": "NAND 快閃記憶體",
+    "NXE": "EUV 曝光機（NXE）", "Nebius": "Nebius AI 雲端", "Net product revenue": "藥品銷售", "Net product sales": "產品銷售",
+    "NVDA|Networking": "資料中心網通", "Non-Foods": "非食品", "Obesity and Diabetes care": "糖尿病與肥胖治療",
+    "Onboard and other": "船上消費及其他", "Online stores": "線上商店", "Optical Communications": "光通訊",
+    "Optum Health": "Optum 醫療服務", "Other": "其他", "Other Products Member": "其他商品",
+    "Other Retail And Wholesale Distribution": "零售與批發", "Other operating revenue": "其他營業收入", "Others": "其他",
+    "Passenger revenue": "客運", "Passenger ticket": "船票", "Passenger travel": "客運", "Product": "產品",
+    "Product revenue": "產品（用量計費）", "Product support": "產品維護", "Products": "產品",
+    "Professional services and other revenue": "專業服務及其他", "Professional services cost of revenue": "專業服務",
+    "QCT": "晶片（QCT）", "QTL": "專利授權（QTL）", "Rare disease": "罕見疾病", "Raw Materials and Other": "原料及其他",
+    "Reality Labs": "Reality Labs（VR／AR）", "Retail energy charge in ERCOT": "德州零售電力",
+    "Retail energy charge in Northeast/Midwest": "東北／中西部零售電力",
+    "Revenues from other value added services": "其他加值服務", "Royalty": "權利金", "IBM|Sales": "軟硬體銷售",
+    "Sales of products": "產品銷售", "Sales of services": "服務", "Server Products And Cloud Services": "伺服器產品與雲端（Azure）",
+    "Service": "服務", "Services": "服務", "Services & spares": "服務與備品", "Services and other": "服務及其他",
+    "Shoes": "鞋類", "Software Revenues": "軟體授權", "Software Support": "軟體維護", "ALB|Specialties": "特用化學品",
+    "Stablecoin revenue": "穩定幣收入", "Stand-ready manufacturing revenue": "產能待命收入", "Subscription": "訂閱",
+    "Subscription and services": "訂閱與服務", "Subscription cost of revenue": "訂閱", "Subscription services": "訂閱服務",
+    "Subscription solutions": "訂閱方案", "Subscriptions and services": "訂閱與服務", "Substrates": "基板",
+    "Support": "維護支援", "Systems": "系統", "Systems Revenue": "設備銷售", "Third-party seller services": "第三方賣家服務",
+    "Transaction revenue": "交易收入", "Transaction revenues": "交易收入", "Transaction-based revenues": "交易收入",
+    "TripleTen": "TripleTen 線上教育", "USCS": "美國消費者服務（USCS）", "UnitedHealthcare": "聯合健康保險",
+    "MS|WM": "財富管理（WM）", "Wafer": "晶圓", "Wafer Inspection": "晶圓檢測", "Walmart International": "沃爾瑪國際",
+    "Walmart\xa0U.S.": "沃爾瑪美國", "Walmart U.S.": "沃爾瑪美國", "iPhone": "iPhone", "Equipment": "設備",
+    "Cloud": "雲端", "Edge": "終端裝置", "Compute": "運算", "Networking": "網通", "Components": "元件",
+    "Industrial": "工業", "Specialties": "特用品", "Commercial": "商業客戶", "Sales": "銷售",
+    "LITE|Systems": "光通訊系統", "AEHR|Systems": "測試設備",
+}
+# 年報標籤和實際內容對不上、無法確認的，先不顯示
+EXCLUDE = {"COIN"}
+
+
+def zh(sym, name):
+    return ZH.get(f"{sym}|{name}") or ZH.get(name) or name

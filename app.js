@@ -73,7 +73,7 @@ async function load() {
     const r = await fetch("data/market.json", { cache: "no-cache" });
     if (!r.ok) throw new Error(r.status);
     S.data = await r.json();
-    S.chains = await fetch("data/chains.json", { cache: "no-cache" }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+    [S.chains, S.segments] = await Promise.all(["chains", "segments"].map((n) => fetch(`data/${n}.json`, { cache: "no-cache" }).then((x) => (x.ok ? x.json() : null)).catch(() => null)));
   } catch (e) {
     $("#view").innerHTML = `<p class="loading">資料載入失敗，請稍後再試。<br><small>${esc(e)}</small></p>`;
     return;
@@ -104,11 +104,10 @@ async function load() {
 }
 
 /* ---------- 版本更新公告：每個版本只跳一次 ---------- */
-const APP_VERSION = "2026.12.21b";
+const APP_VERSION = "2026.12.26";
 // 只放「這一版」的新功能；每次改版整段換掉，不累加
 const CHANGELOG = [
-  ["🔗", "新增上下游概念股", "個股頁與題材頁可看到產業鏈上、中、下游的海外股與台股概念股；「資金」頁依題材資金流入／流出，帶出對應的台股。"],
-  ["✅", "每次更新自動檢查資料", "日期不是最新交易日會自動重抓，仍有問題會在「今日」上方提醒。"],
+  ["🏢", "個股頁加上主營業務佔比", "美股個股名稱下方顯示營收佔比最高的兩項業務，數字取自公司向美國證管會申報的最新年報。"],
 ];
 function whatsNew() {
   if (localStorage.getItem("seenVersion") === APP_VERSION) return;
@@ -695,10 +694,20 @@ async function openStock(sym) {
   body.innerHTML = header(s) + (d ? detail(s, d) : `<p class="empty">尚無詳細資料。</p>`);
 }
 
+/* 主營業務佔比（取自美國證管會年報，前兩大） */
+const ETF = new Set(["SPY", "VOO", "QQQ", "SOXX", "SMH", "VTI", "IVV", "VGT", "SCHD", "VIG", "VYM", "DGRO"]);
+function segLine(s) {
+  if (ETF.has(s.symbol) || /ETF/.test(s.name)) return `<div class="biz muted">ETF，追蹤指數，無單一主營業務</div>`;
+  const g = S.segments && S.segments[s.symbol];
+  if (!g || g.hide || !g.items) return `<div class="biz muted">主營業務：暫無公開的營收拆分資料</div>`;
+  const fy = g.fy ? `FY${g.fy.slice(0, 4)}${g.fy.slice(5, 7) !== "12" ? `（${+g.fy.slice(5, 7)}月底）` : ""}` : "";
+  return `<div class="biz">主營業務 ${g.items.map((it) => `<b>${esc(it[2] || it[0])}</b> <span class="num">${it[1].toFixed(0)}%</span>`).join("<i>・</i>")}<small>${fy} ${esc(g.form || "")} 年報</small></div>`;
+}
 function header(s) {
   const th = (S.themeOf[s.symbol] || []).map((t) => `<span class="pill" data-theme="${esc(t)}">${esc(t)}</span>`).join("");
   return `<div class="muted">${esc(s.symbol)} · ${MK[s.market]} · ${esc(s.currency)}</div>
     <div style="font-size:21px;font-weight:800">${esc(s.name)}${s.fcn ? '<span class="tag fcn">FCN</span>' : ""}</div>
+    ${segLine(s)}
     ${th ? `<div style="margin:4px 0">${th}</div>` : ""}
     <div><span class="big-price num">${num(s.price)}</span> <span class="${cls(s.chg1d)}" style="font-size:17px;font-weight:700">${pts(s.price, s.chg1d)}　${pct(s.chg1d, 2)}</span>
     <span class="badge ${viewCls(s.trend)}">${esc(s.trend)}</span></div>

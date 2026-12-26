@@ -220,6 +220,12 @@ def main(only=None):
                 out.pop(s, None)
         except Exception as e:  # noqa: BLE001
             print(f"{s}: 失敗 {type(e).__name__} {str(e)[:120]}")
+    from segment_zh import EXCLUDE, zh
+    for s, v in out.items():
+        if s in EXCLUDE:
+            v["hide"] = True
+        for it in v.get("items") or []:
+            it[2:] = [zh(s, it[0])]
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=0)
     print(f"完成：{sum(1 for v in out.values() if v.get('items'))} 檔有業務佔比")
