@@ -1,0 +1,33 @@
+name: 主營業務佔比（SEC 年報）
+
+on:
+  schedule:
+    - cron: "40 3 * * 1"   # 每週一檢查一次有沒有新年報
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "只抓指定代號（空白＝全部）"
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  segments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 擷取業務佔比
+        run: python scripts/segments.py ${{ inputs.only }}
+      - name: 提交
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/segments.json
+          git diff --cached --quiet && echo "無變動" && exit 0
+          git commit -m "業務佔比更新 $(date -u +'%Y-%m-%d')"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
