@@ -1,21 +1,23 @@
 {
 "MSFT": {
+"v": 2,
 "fy": "2026-06-30",
 "form": "10-K",
 "acc": "0001193125-26-323660",
-"axis": "StatementBusinessSegmentsAxis",
+"axis": "ProductOrServiceAxis",
 "items": [
 [
-"Productivity And Business Processes",
-42.2
+"Server Products And Cloud Services",
+39.0
 ],
 [
-"Intelligent Cloud",
-41.5
+"Microsoft Three Six Five Commercial Products And Cloud Services",
+30.7
 ]
 ]
 },
 "TSM": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "20-F",
 "acc": "0001628280-26-025362",
@@ -26,28 +28,30 @@
 85.9
 ],
 [
-"Other Products",
+"Others",
 14.1
 ]
 ]
 },
 "AMZN": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001018724-26-000004",
-"axis": "StatementBusinessSegmentsAxis",
+"axis": "ProductOrServiceAxis",
 "items": [
 [
-"North America Segment",
-59.5
+"Online stores",
+37.6
 ],
 [
-"International Segment",
-22.6
+"Third-party seller services",
+24.0
 ]
 ]
 },
 "NVDA": {
+"v": 2,
 "fy": "2026-01-25",
 "form": "10-K",
 "acc": "0001045810-26-000021",
@@ -64,22 +68,24 @@
 ]
 },
 "AAPL": {
+"v": 2,
 "fy": "2026-09-26",
 "form": "10-K",
 "acc": "0000320193-26-000026",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"I Phone",
+"iPhone",
 53.1
 ],
 [
-"Service",
+"Services",
 25.8
 ]
 ]
 },
 "ASML": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "20-F",
 "acc": "0001628280-26-011378",
@@ -90,12 +96,13 @@
 31.9
 ],
 [
-"Arf Immersion",
+"ArF immersion",
 31.5
 ]
 ]
 },
 "GOOGL": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001652044-26-000018",
@@ -112,13 +119,14 @@
 ]
 },
 "META": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001628280-26-003942",
 "axis": "StatementBusinessSegmentsAxis",
 "items": [
 [
-"Family Of Apps",
+"Family of Apps",
 98.9
 ],
 [
@@ -128,54 +136,58 @@
 ]
 },
 "AVGO": {
+"v": 2,
 "fy": "2026-11-01",
 "form": "10-K",
 "acc": "0001730168-26-000094",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Product",
+"Products",
 80.2
 ],
 [
-"Subscriptionsand Services",
+"Subscriptions and services",
 19.8
 ]
 ]
 },
 "MU": {
+"v": 2,
 "fy": "2026-09-03",
 "form": "10-K",
 "acc": "0000723125-26-000023",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"DRAM Products",
+"DRAM",
 75.6
 ],
 [
-"NAND Products",
+"NAND",
 23.9
 ]
 ]
 },
 "TSLA": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001628280-26-003952",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Automotive Sales",
+"Automotive sales",
 69.4
 ],
 [
-"Energy Generation And Storage",
+"Energy generation and storage",
 13.5
 ]
 ]
 },
 "ARM": {
+"v": 2,
 "fy": "2026-03-31",
 "form": "20-F",
 "acc": "0001973239-26-000097",
@@ -186,28 +198,30 @@
 53.1
 ],
 [
-"License And Other Revenue",
+"License and Other Revenue",
 46.9
 ]
 ]
 },
 "LRCX": {
+"v": 2,
 "fy": "2026-06-28",
 "form": "10-K",
 "acc": "0000707549-26-000037",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"System",
+"Systems Revenue",
 64.1
 ],
 [
-"Customer Supportand Other",
+"Customer support-related revenue and other",
 35.9
 ]
 ]
 },
 "ORCL": {
+"v": 2,
 "fy": "2026-05-31",
 "form": "10-K",
 "acc": "0001193125-26-277521",
@@ -224,6 +238,7 @@
 ]
 },
 "CRM": {
+"v": 2,
 "fy": "2026-01-31",
 "form": "10-K",
 "acc": "0001108524-26-000060",
@@ -240,38 +255,41 @@
 ]
 },
 "SNOW": {
+"v": 2,
 "fy": "2026-01-31",
 "form": "10-K",
 "acc": "0001640147-26-000008",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Product",
+"Product revenue",
 95.5
 ],
 [
-"Professional Services And Other",
+"Professional services and other revenue",
 4.5
 ]
 ]
 },
 "CRWD": {
+"v": 2,
 "fy": "2026-01-31",
 "form": "10-K",
 "acc": "0001535527-26-000010",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Subscription And Circulation",
+"Subscription cost of revenue",
 94.9
 ],
 [
-"Professional Services",
+"Professional services cost of revenue",
 5.1
 ]
 ]
 },
 "PANW": {
+"v": 2,
 "fy": "2026-07-31",
 "form": "10-K",
 "acc": "0001327567-26-000023",
@@ -288,22 +306,24 @@
 ]
 },
 "ADBE": {
+"v": 2,
 "fy": "2025-11-28",
 "form": "10-K",
 "acc": "0000796343-26-000003",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Subscription Revenue",
+"Subscription",
 96.4
 ],
 [
-"Service Other",
+"Services and other",
 2.3
 ]
 ]
 },
 "ANET": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001596532-26-000013",
@@ -320,70 +340,75 @@
 ]
 },
 "VRT": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001674101-26-000008",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Product Excluding Spares",
+"Products",
 80.2
 ],
 [
-"Services And Spares",
+"Services & spares",
 19.8
 ]
 ]
 },
 "VST": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001692819-26-000006",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Retail Energy Charge In ERCOT",
+"Retail energy charge in ERCOT",
 51.0
 ],
 [
-"Retail Energy Charge In Northeast Midwest",
+"Retail energy charge in Northeast/Midwest",
 23.1
 ]
 ]
 },
 "LLY": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0000059478-26-000013",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Product",
+"Net product revenue",
 93.5
 ],
 [
-"Collaborationand Other Revenue",
+"Collaboration and Other Revenue",
 6.5
 ]
 ]
 },
 "NVO": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "20-F",
 "acc": "0000353278-26-000012",
 "axis": "SegmentsAxis",
 "items": [
 [
-"Obesity And Diabetes Care",
+"Obesity and Diabetes care",
 93.7
 ],
 [
-"Rare Disease",
+"Rare disease",
 6.3
 ]
 ]
 },
 "BRK-B": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001193125-26-083899",
@@ -400,29 +425,31 @@
 ]
 },
 "COST": {
+"v": 2,
 "fy": "2026-08-30",
 "form": "10-K",
 "acc": "0000909832-26-000093",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Foodand Sundries",
+"Food and Sundries",
 38.5
 ],
 [
-"Non Foods",
+"Non-Foods",
 25.5
 ]
 ]
 },
 "WMT": {
+"v": 2,
 "fy": "2026-01-31",
 "form": "10-K",
 "acc": "0000104169-26-000055",
 "axis": "StatementBusinessSegmentsAxis",
 "items": [
 [
-"Walmart US",
+"Walmart U.S.",
 68.4
 ],
 [
@@ -432,22 +459,24 @@
 ]
 },
 "MSTR": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001050446-26-000020",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Product Support",
+"Product support",
 42.8
 ],
 [
-"Subscription And Circulation",
+"Subscription services",
 36.8
 ]
 ]
 },
 "COIN": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001679788-26-000015",
@@ -458,12 +487,13 @@
 56.5
 ],
 [
-"Subscription And Circulation Stablecoin",
+"Stablecoin revenue",
 18.8
 ]
 ]
 },
 "AA": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001193125-26-077167",
@@ -480,22 +510,24 @@
 ]
 },
 "AAL": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0000006201-26-000014",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Passenger Travel",
+"Passenger travel",
 83.5
 ],
 [
-"Product And Service Other",
+"Other",
 7.6
 ]
 ]
 },
 "AAOI": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001437749-26-005875",
@@ -512,6 +544,7 @@
 ]
 },
 "AEHR": {
+"v": 2,
 "fy": "2026-05-29",
 "form": "10-K",
 "acc": "0001654954-26-006919",
@@ -528,6 +561,7 @@
 ]
 },
 "AMKR": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001047127-26-000014",
@@ -544,6 +578,7 @@
 ]
 },
 "AXTI": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001437749-26-008612",
@@ -554,28 +589,30 @@
 66.7
 ],
 [
-"Raw Materials And Other",
+"Raw Materials and Other",
 33.3
 ]
 ]
 },
 "BA": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001628280-26-004357",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Product",
+"Sales of products",
 84.2
 ],
 [
-"Service",
+"Sales of services",
 15.8
 ]
 ]
 },
 "BE": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001628280-26-006516",
@@ -592,86 +629,92 @@
 ]
 },
 "COHR": {
+"v": 2,
 "fy": "2026-06-30",
 "form": "10-K",
 "acc": "0000820318-26-000020",
 "axis": "StatementBusinessSegmentsAxis",
 "items": [
 [
-"Datacenter And Communications Segment",
+"Datacenter & Communications",
 74.1
 ],
 [
-"Industrial Segment",
+"Industrial",
 25.9
 ]
 ]
 },
 "CRCL": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001876042-26-000062",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Subscription And Services",
+"Subscription and services",
 77.2
 ],
 [
-"Transaction Revenue",
+"Transaction revenue",
 22.2
 ]
 ]
 },
 "DELL": {
+"v": 2,
 "fy": "2026-01-30",
 "form": "10-K",
 "acc": "0001571996-26-000008",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Product",
+"Products",
 79.6
 ],
 [
-"Service",
+"Services",
 20.4
 ]
 ]
 },
 "FCX": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0000831259-26-000012",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Copper Cathode",
+"Cathode",
 31.4
 ],
 [
-"Copper In Concentrates",
+"Concentrate",
 24.3
 ]
 ]
 },
 "GEV": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001996810-26-000015",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Product",
+"Equipment",
 55.0
 ],
 [
-"Service",
+"Services",
 45.0
 ]
 ]
 },
 "GLW": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0000024741-26-000124",
@@ -682,12 +725,13 @@
 40.1
 ],
 [
-"Display Products",
+"Display products",
 19.0
 ]
 ]
 },
 "GOOG": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001652044-26-000018",
@@ -704,13 +748,14 @@
 ]
 },
 "HOOD": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001783879-26-000023",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Transaction Based Revenues",
+"Transaction-based revenues",
 58.8
 ],
 [
@@ -720,22 +765,24 @@
 ]
 },
 "IBM": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0000051143-26-000010",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Product",
+"Sales",
 53.4
 ],
 [
-"Technology Service",
+"Services",
 45.5
 ]
 ]
 },
 "IREN": {
+"v": 2,
 "fy": "2026-06-30",
 "form": "10-K",
 "acc": "0001878848-26-000052",
@@ -746,12 +793,13 @@
 81.8
 ],
 [
-"AI Cloud Services",
+"AI Cloud",
 18.2
 ]
 ]
 },
 "KLAC": {
+"v": 2,
 "fy": "2026-06-30",
 "form": "10-K",
 "acc": "0000319201-26-000027",
@@ -768,54 +816,58 @@
 ]
 },
 "MRNA": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001682852-26-000033",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Product Sales",
+"Net product sales",
 93.5
 ],
 [
-"Stand Ready Manufacturing Revenue",
+"Stand-ready manufacturing revenue",
 4.1
 ]
 ]
 },
 "MRVL": {
+"v": 2,
 "fy": "2026-01-31",
 "form": "10-K",
 "acc": "0001835632-26-000011",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Data Center",
+"Data center",
 74.4
 ],
 [
-"Communications And Other",
+"Communications and other",
 25.6
 ]
 ]
 },
 "NCLH": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001104659-26-022067",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Passenger",
+"Passenger ticket",
 68.0
 ],
 [
-"Onboard And Other",
+"Onboard and other",
 32.0
 ]
 ]
 },
 "NKE": {
+"v": 2,
 "fy": "2026-05-31",
 "form": "10-K",
 "acc": "0000320187-26-000088",
@@ -832,6 +884,7 @@
 ]
 },
 "ONON": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "20-F",
 "acc": "0001858985-26-000008",
@@ -848,54 +901,58 @@
 ]
 },
 "PYPL": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001633917-26-000024",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Transaction Revenue",
+"Transaction revenues",
 89.8
 ],
 [
-"Revenues From Other Value Added Services",
+"Revenues from other value added services",
 10.2
 ]
 ]
 },
 "SBUX": {
+"v": 2,
 "fy": "2026-09-27",
 "form": "10-K",
 "acc": "0000829224-26-000162",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Beverage",
+"Beverage Member",
 59.1
 ],
 [
-"Other Products",
+"Other Products Member",
 21.3
 ]
 ]
 },
 "SHOP": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001594805-26-000007",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Service",
+"Merchant solutions",
 76.2
 ],
 [
-"Subscription And Circulation",
+"Subscription solutions",
 23.8
 ]
 ]
 },
 "SNDK": {
+"v": 2,
 "fy": "2026-07-03",
 "form": "10-K",
 "acc": "0001628280-26-057406",
@@ -912,6 +969,7 @@
 ]
 },
 "TEM": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001193125-26-066961",
@@ -928,6 +986,7 @@
 ]
 },
 "U": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0001810806-26-000011",
@@ -944,22 +1003,24 @@
 ]
 },
 "UAL": {
+"v": 2,
 "fy": "2025-12-31",
 "form": "10-K",
 "acc": "0000100517-26-000023",
 "axis": "ProductOrServiceAxis",
 "items": [
 [
-"Passenger",
+"Passenger revenue",
 90.5
 ],
 [
-"Product And Service Other",
+"Other operating revenue",
 6.5
 ]
 ]
 },
 "WDC": {
+"v": 2,
 "fy": "2026-07-03",
 "form": "10-K",
 "acc": "0001628280-26-057139",
@@ -972,6 +1033,176 @@
 [
 "Client Devices",
 5.6
+]
+]
+},
+"AMD": {
+"v": 2,
+"fy": "2025-12-27",
+"form": "10-K",
+"acc": "0000002488-26-000018",
+"axis": "StatementBusinessSegmentsAxis",
+"items": [
+[
+"Datacenter",
+48.0
+],
+[
+"Client and Gaming",
+42.0
+]
+]
+},
+"QCOM": {
+"v": 2,
+"fy": "2026-09-27",
+"form": "10-K",
+"acc": "0000804328-26-000128",
+"axis": "StatementBusinessSegmentsAxis",
+"items": [
+[
+"QCT",
+86.3
+],
+[
+"QTL",
+12.9
+]
+]
+},
+"INTC": {
+"v": 2,
+"fy": "2025-12-27",
+"form": "10-K",
+"acc": "0000050863-26-000011",
+"axis": "StatementBusinessSegmentsAxis",
+"items": [
+[
+"CCG",
+61.0
+],
+[
+"Intel Foundry",
+33.7
+]
+]
+},
+"PLTR": {
+"v": 2,
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001321655-26-000011",
+"axis": "StatementBusinessSegmentsAxis",
+"items": [
+[
+"Government Operating Segment",
+53.7
+],
+[
+"Commercial",
+46.3
+]
+]
+},
+"UNH": {
+"v": 2,
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0000731766-26-000062",
+"axis": "StatementBusinessSegmentsAxis",
+"items": [
+[
+"UnitedHealthcare",
+77.1
+],
+[
+"Optum Health",
+22.8
+]
+]
+},
+"ALB": {
+"v": 2,
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0000915913-26-000018",
+"axis": "StatementBusinessSegmentsAxis",
+"items": [
+[
+"Energy Storage",
+52.7
+],
+[
+"Specialties",
+26.6
+]
+]
+},
+"AXP": {
+"v": 2,
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0000004962-26-000080",
+"axis": "StatementBusinessSegmentsAxis",
+"items": [
+[
+"USCS",
+37.8
+],
+[
+"CS",
+28.7
+]
+]
+},
+"LITE": {
+"v": 2,
+"fy": "2026-06-27",
+"form": "10-K",
+"acc": "0001628280-26-057358",
+"axis": "StatementBusinessSegmentsAxis",
+"items": [
+[
+"Systems",
+66.5
+],
+[
+"Components",
+33.5
+]
+]
+},
+"MS": {
+"v": 2,
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0000895421-26-000086",
+"axis": "StatementBusinessSegmentsAxis",
+"items": [
+[
+"IS",
+46.8
+],
+[
+"WM",
+44.9
+]
+]
+},
+"NBIS": {
+"v": 2,
+"fy": "2025-12-31",
+"form": "20-F",
+"acc": "0001104659-26-052948",
+"axis": "StatementBusinessSegmentsAxis",
+"items": [
+[
+"Nebius",
+90.7
+],
+[
+"TripleTen",
+10.2
 ]
 ]
 }
