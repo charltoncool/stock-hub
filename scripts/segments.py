@@ -71,6 +71,23 @@ def instance_url(cik, acc):
     return f"{base}/{pick[0]}" if pick else None
 
 
+def complete_set(items, total, tol=0.015):
+    """公司常同時標「大類」和「細項」（例如 產品＋服務，以及 iPhone、Mac…）。
+    找出加總剛好等於總營收、且項目最多（最細）的一組，避免重複計算。"""
+    names = sorted(items, key=lambda k: -items[k])[:16]
+    best = None
+    n = len(names)
+    for mask in range(1, 1 << n):
+        if bin(mask).count("1") < 2:
+            continue
+        s = sum(items[names[i]] for i in range(n) if mask >> i & 1)
+        if abs(s - total) <= tol * total:
+            k = bin(mask).count("1")
+            if best is None or k > best[0]:
+                best = (k, {names[i]: items[names[i]] for i in range(n) if mask >> i & 1})
+    return best[1] if best else None
+
+
 def breakdown(xml_bytes):
     root = ET.fromstring(xml_bytes)
     ctx = {}
@@ -117,10 +134,10 @@ def breakdown(xml_bytes):
         items = {m: v for m, v in mems.items() if not SKIP_MEMBER.search(m) and v > 0}
         if len(items) < 2 or total <= 0:
             continue
-        s = sum(items.values())
-        if not 0.9 * total <= s <= 1.1 * total:  # 各項加總要接近總營收，才是完整拆分
+        items = complete_set(items, total)  # 各項加總要等於總營收，才是完整拆分
+        if not items:
             continue
-        rank = (0 if axis in PRODUCT_AXES and len(items) <= 10 else 1, len(items))
+        rank = (0 if axis in PRODUCT_AXES and len(items) <= 12 else 1, -len(items))
         if best is None or rank < best[0]:
             top = sorted(items.items(), key=lambda kv: -kv[1])[:2]
             best = (rank, axis, [[label(m), round(v / total * 100, 1)] for m, v in top])
