@@ -179,6 +179,11 @@ def breakdown(xml_bytes):
     return (fy, best[1], best[2]) if best else (fy, None, None)
 
 
+# 在美國掛牌 ADR、向 SEC 申報 20-F 的日港股
+ADR = {"9988.HK": "BABA", "9888.HK": "BIDU", "9618.HK": "JD", "9866.HK": "NIO", "9868.HK": "XPEV", "2015.HK": "LI",
+       "6758.T": "SONY", "7203.T": "TM", "7267.T": "HMC", "8306.T": "MUFG", "8316.T": "SMFG", "0005.HK": "HSBC"}
+
+
 def main(only=None):
     old = {}
     if os.path.exists(OUT):
@@ -187,9 +192,10 @@ def main(only=None):
     tick = json.loads(get("https://www.sec.gov/files/company_tickers.json"))
     cik = {v["ticker"].upper(): int(v["cik_str"]) for v in tick.values()}
     out = dict(old)
-    syms = only or [s for s, (m, _) in STOCKS.items() if m == "US"]
+    syms = only or [s for s, (m, _) in STOCKS.items() if m == "US"] + list(ADR)
     for s in syms:
-        c = cik.get(s.replace("-", ".").upper()) or cik.get(s.upper())
+        t = ADR.get(s, s)
+        c = cik.get(t.replace("-", ".").upper()) or cik.get(t.upper())
         if not c:
             print(f"{s}: 無 SEC 代碼（ETF 或非 SEC 申報公司）")
             continue
@@ -199,6 +205,8 @@ def main(only=None):
                 print(f"{s}: 找不到年報")
                 continue
             form, acc, doc, rep = got
+            if old.get(s, {}).get("manual"):
+                continue
             if old.get(s, {}).get("acc") == acc and old[s].get("items") and old[s].get("v") == 2:
                 continue
             url = instance_url(c, acc)
