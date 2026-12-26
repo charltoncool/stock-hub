@@ -1359,12 +1359,12 @@
 [
 "Customer Management Services",
 44.9,
-"Customer Management Services"
+"電商客戶管理（廣告、佣金）"
 ],
 [
 "Sales Of Goods",
 22.2,
-"Sales Of Goods"
+"商品銷售（直營）"
 ]
 ]
 },
@@ -1378,12 +1378,12 @@
 [
 "Online Marketing Services",
 52.6,
-"Online Marketing Services"
+"線上行銷（廣告）"
 ],
 [
 "Other Revenue Other",
 47.4,
-"Other Revenue Other"
+"其他（含 AI 雲端）"
 ]
 ]
 },
@@ -1397,12 +1397,12 @@
 [
 "Electronics And Home Appliance Products",
 46.2,
-"Electronics And Home Appliance Products"
+"3C 家電商品"
 ],
 [
 "General Merchandise Products",
 32.0,
-"General Merchandise Products"
+"日用百貨商品"
 ]
 ]
 },
@@ -1416,12 +1416,12 @@
 [
 "Vehicle sales",
 87.9,
-"Vehicle sales"
+"汽車銷售"
 ],
 [
 "Parts, accessories and after-sales vehicle services",
 4.8,
-"Parts, accessories and after-sales vehicle services"
+"零配件與售後服務"
 ]
 ]
 },
@@ -1435,12 +1435,12 @@
 [
 "Vehicle",
 89.1,
-"Vehicle"
+"汽車銷售"
 ],
 [
 "Service Other",
 10.9,
-"Service Other"
+"服務及其他"
 ]
 ]
 },
@@ -1454,12 +1454,12 @@
 [
 "Sale Of Products",
 90.5,
-"Sale Of Products"
+"汽車等產品銷售"
 ],
 [
 "Financial Services Business",
 9.5,
-"Financial Services Business"
+"金融服務"
 ]
 ]
 },
@@ -1473,12 +1473,12 @@
 [
 "Automobiles And Relevant Parts",
 70.3,
-"Automobiles And Relevant Parts"
+"汽車及零件"
 ],
 [
 "Motorcycles All Terrain Vehicles Side By Sides And Relevant Parts",
 18.4,
-"Motorcycles All Terrain Vehicles Side By Sides And Relevant Parts"
+"機車、全地形車及零件"
 ]
 ]
 },
@@ -1498,6 +1498,391 @@
 "Fees and commissions on security-related services",
 17.9,
 "Fees and commissions on security-related services"
+]
+],
+"hide": true
+},
+"6857.T": {
+"manual": true,
+"fy": "2026-03-31",
+"form": "年報",
+"src": "人工整理自年報",
+"items": [
+[
+"Test System",
+90.3,
+"半導體測試系統"
+],
+[
+"Services",
+9.7,
+"服務及其他"
+]
+]
+},
+"7974.T": {
+"manual": true,
+"fy": "2026-03-31",
+"form": "年報",
+"src": "人工整理自年報",
+"items": [
+[
+"Dedicated video game platform",
+96.8,
+"遊戲主機與軟體"
+],
+[
+"IP related",
+3.2,
+"IP 授權相關"
+]
+]
+},
+"4063.T": {
+"manual": true,
+"fy": "2026-03-31",
+"form": "年報",
+"src": "人工整理自年報",
+"items": [
+[
+"電子材料",
+39.5,
+"電子材料（矽晶圓等）"
+],
+[
+"生活環境基盤材料",
+38.1,
+"生活環境基礎材料（PVC 等）"
+]
+]
+},
+"9984.T": {
+"manual": true,
+"fy": "2026-03-31",
+"form": "年報",
+"src": "人工整理自年報",
+"items": [
+[
+"ソフトバンク事業",
+89.9,
+"電信事業（軟銀）"
+],
+[
+"AIコンピューティング",
+8.2,
+"AI 運算（Arm 等）"
+]
+]
+},
+"8001.T": {
+"manual": true,
+"fy": "2026-03-31",
+"form": "年報",
+"src": "人工整理自年報",
+"items": [
+[
+"食料",
+34.7,
+"食品"
+],
+[
+"エネルギー・化学品",
+20.7,
+"能源與化學品"
+]
+]
+},
+"8031.T": {
+"manual": true,
+"fy": "2026-03-31",
+"form": "年報",
+"src": "人工整理自年報",
+"items": [
+[
+"生活産業",
+24.4,
+"生活產業"
+],
+[
+"エネルギー",
+23.1,
+"能源"
+]
+]
+},
+"9983.T": {
+"manual": true,
+"fy": "2026-08-31",
+"form": "年報",
+"src": "人工整理自年報",
+"items": [
+[
+"海外ユニクロ",
+60.9,
+"海外 UNIQLO"
+],
+[
+"国内ユニクロ",
+27.4,
+"日本 UNIQLO"
+]
+]
+},
+"6501.T": {
+"manual": true,
+"fy": "2026-03-31",
+"form": "年報",
+"src": "人工整理自年報",
+"items": [
+[
+"エナジー",
+30.3,
+"能源"
+],
+[
+"コネクティブインダストリーズ",
+28.4,
+"互聯工業"
+]
+]
+},
+"6098.T": {
+"manual": true,
+"fy": "2026-03-31",
+"form": "年報",
+"src": "人工整理自年報",
+"items": [
+[
+"人材派遣",
+45.4,
+"人力派遣"
+],
+[
+"HRテクノロジー",
+39.3,
+"HR 科技（Indeed 等）"
+]
+]
+},
+"9432.T": {
+"manual": true,
+"fy": "2026-03-31",
+"form": "年報",
+"src": "人工整理自年報",
+"items": [
+[
+"総合ICT",
+42.7,
+"綜合 ICT（行動通訊 docomo）"
+],
+[
+"グローバル・ソリューション",
+33.0,
+"全球解決方案"
+]
+]
+},
+"7011.T": {
+"manual": true,
+"fy": "2026-03-31",
+"form": "年報",
+"src": "人工整理自年報",
+"items": [
+[
+"Energy Systems",
+41.5,
+"能源系統"
+],
+[
+"Aircraft, Defense & Space",
+28.1,
+"航空、國防與太空"
+]
+]
+},
+"7012.T": {
+"manual": true,
+"fy": "2026-03-31",
+"form": "年報",
+"src": "人工整理自年報",
+"items": [
+[
+"パワースポーツ",
+30.7,
+"機車與動力運動"
+],
+[
+"航空宇宙システム",
+27.6,
+"航空太空"
+]
+]
+},
+"6758.T": {
+"manual": true,
+"fy": "2026-03-31",
+"form": "年報",
+"src": "人工整理自年報",
+"items": [
+[
+"G&NS",
+36.6,
+"遊戲與網路（PlayStation）"
+],
+[
+"ET&S",
+17.7,
+"娛樂科技與服務"
+]
+]
+},
+"0700.HK": {
+"manual": true,
+"fy": "2025-12-31",
+"form": "年報",
+"src": "人工整理自年報",
+"items": [
+[
+"VAS",
+49.1,
+"增值服務（遊戲、社群）"
+],
+[
+"FinTech and Business Services",
+30.5,
+"金融科技與企業服務（含雲端）"
+]
+]
+},
+"3690.HK": {
+"manual": true,
+"fy": "2025-12-31",
+"form": "年報",
+"src": "人工整理自年報",
+"items": [
+[
+"Core Local Commerce",
+71.5,
+"核心本地商業（外賣、到店、酒旅）"
+],
+[
+"New Initiatives",
+28.5,
+"新業務"
+]
+]
+},
+"1810.HK": {
+"manual": true,
+"fy": "2025-12-31",
+"form": "年報",
+"src": "人工整理自年報",
+"items": [
+[
+"Smartphone x AIoT",
+76.8,
+"手機 × AIoT"
+],
+[
+"Smart EV, AI and other new initiatives",
+23.2,
+"智慧電動車及 AI 等新業務"
+]
+]
+},
+"1211.HK": {
+"manual": true,
+"fy": "2025-12-31",
+"form": "年報",
+"src": "人工整理自年報",
+"items": [
+[
+"Automobiles and related products",
+80.7,
+"汽車及相關產品"
+],
+[
+"Mobile handset components and assembly",
+19.3,
+"手機零件及組裝"
+]
+]
+},
+"1024.HK": {
+"manual": true,
+"fy": "2025-12-31",
+"form": "年報",
+"src": "人工整理自年報",
+"items": [
+[
+"Online marketing services",
+57.1,
+"線上行銷（廣告）"
+],
+[
+"Live streaming",
+27.4,
+"直播打賞"
+]
+]
+},
+"2015.HK": {
+"manual": true,
+"fy": "2025-12-31",
+"form": "年報",
+"src": "人工整理自年報",
+"items": [
+[
+"Vehicle sales",
+95.0,
+"汽車銷售"
+],
+[
+"Other sales and services",
+5.0,
+"其他銷售與服務"
+]
+]
+},
+"8035.T": {
+"manual": true,
+"fy": "2025-03-31",
+"form": "年報",
+"src": "人工整理自年報",
+"single": true,
+"items": [
+[
+"single",
+100.0,
+"半導體製造設備"
+]
+]
+},
+"0981.HK": {
+"manual": true,
+"fy": "2025-12-31",
+"form": "年報",
+"src": "人工整理自年報",
+"single": true,
+"items": [
+[
+"single",
+100.0,
+"晶圓代工"
+]
+]
+},
+"1347.HK": {
+"manual": true,
+"fy": "2025-12-31",
+"form": "年報",
+"src": "人工整理自年報",
+"single": true,
+"items": [
+[
+"single",
+100.0,
+"晶圓代工"
 ]
 ]
 }

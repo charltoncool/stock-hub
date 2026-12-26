@@ -701,7 +701,9 @@ function segLine(s) {
   const g = S.segments && S.segments[s.symbol];
   if (!g || g.hide || !g.items) return `<div class="biz muted">主營業務：暫無公開的營收拆分資料</div>`;
   const fy = g.fy ? `FY${g.fy.slice(0, 4)}${g.fy.slice(5, 7) !== "12" ? `（${+g.fy.slice(5, 7)}月底）` : ""}` : "";
-  return `<div class="biz">主營業務 ${g.items.map((it) => `<b>${esc(it[2] || it[0])}</b> <span class="num">${it[1].toFixed(0)}%</span>`).join("<i>・</i>")}<small>${fy} ${esc(g.form || "")} 年報</small></div>`;
+  const src = g.manual ? `${fy} 年報・人工整理` : `${fy} ${esc(g.form || "")} 年報`;
+  if (g.single) return `<div class="biz">主營業務 <b>${esc(g.items[0][2])}</b>（單一業務）<small>${src}</small></div>`;
+  return `<div class="biz">主營業務 ${g.items.map((it) => `<b>${esc(it[2] || it[0])}</b> <span class="num">${it[1].toFixed(0)}%</span>`).join("<i>・</i>")}<small>${src}</small></div>`;
 }
 function header(s) {
   const th = (S.themeOf[s.symbol] || []).map((t) => `<span class="pill" data-theme="${esc(t)}">${esc(t)}</span>`).join("");

@@ -44,9 +44,17 @@ ZH = {
     "Cloud": "雲端", "Edge": "終端裝置", "Compute": "運算", "Networking": "網通", "Components": "元件",
     "Industrial": "工業", "Specialties": "特用品", "Commercial": "商業客戶", "Sales": "銷售",
     "LITE|Systems": "光通訊系統", "AEHR|Systems": "測試設備",
+    "Customer Management Services": "電商客戶管理（廣告、佣金）", "9988.HK|Sales Of Goods": "商品銷售（直營）",
+    "Electronics And Home Appliance Products": "3C 家電商品", "General Merchandise Products": "日用百貨商品",
+    "Vehicle sales": "汽車銷售", "Parts, accessories and after-sales vehicle services": "零配件與售後服務",
+    "9868.HK|Vehicle": "汽車銷售", "9868.HK|Service Other": "服務及其他", "7203.T|Sale Of Products": "汽車等產品銷售",
+    "7203.T|Financial Services Business": "金融服務", "Automobiles And Relevant Parts": "汽車及零件",
+    "Motorcycles All Terrain Vehicles Side By Sides And Relevant Parts": "機車、全地形車及零件",
+    "Online Marketing Services": "線上行銷（廣告）", "9888.HK|Other Revenue Other": "其他（含 AI 雲端）",
 }
 # 年報標籤和實際內容對不上、無法確認的，先不顯示
-EXCLUDE = {"COIN"}
+# 銀行的手續費細項不代表業務線，也先不顯示
+EXCLUDE = {"COIN", "8306.T"}
 
 
 def zh(sym, name):
