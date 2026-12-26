@@ -1348,5 +1348,157 @@
 "TripleTen 線上教育"
 ]
 ]
+},
+"9988.HK": {
+"v": 2,
+"fy": "2026-03-31",
+"form": "20-F",
+"acc": "0001193125-26-231755",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Customer Management Services",
+44.9,
+"Customer Management Services"
+],
+[
+"Sales Of Goods",
+22.2,
+"Sales Of Goods"
+]
+]
+},
+"9888.HK": {
+"v": 2,
+"fy": "2025-12-31",
+"form": "20-F",
+"acc": "0001193125-26-109289",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Online Marketing Services",
+52.6,
+"Online Marketing Services"
+],
+[
+"Other Revenue Other",
+47.4,
+"Other Revenue Other"
+]
+]
+},
+"9618.HK": {
+"v": 2,
+"fy": "2025-12-31",
+"form": "20-F",
+"acc": "0001193125-26-157870",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Electronics And Home Appliance Products",
+46.2,
+"Electronics And Home Appliance Products"
+],
+[
+"General Merchandise Products",
+32.0,
+"General Merchandise Products"
+]
+]
+},
+"9866.HK": {
+"v": 2,
+"fy": "2025-12-31",
+"form": "20-F",
+"acc": "0001104659-26-041765",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Vehicle sales",
+87.9,
+"Vehicle sales"
+],
+[
+"Parts, accessories and after-sales vehicle services",
+4.8,
+"Parts, accessories and after-sales vehicle services"
+]
+]
+},
+"9868.HK": {
+"v": 2,
+"fy": "2025-12-31",
+"form": "20-F",
+"acc": "0001193125-26-157849",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Vehicle",
+89.1,
+"Vehicle"
+],
+[
+"Service Other",
+10.9,
+"Service Other"
+]
+]
+},
+"7203.T": {
+"v": 2,
+"fy": "2026-03-31",
+"form": "20-F",
+"acc": "0001193125-26-264811",
+"axis": "ProductsAndServicesAxis",
+"items": [
+[
+"Sale Of Products",
+90.5,
+"Sale Of Products"
+],
+[
+"Financial Services Business",
+9.5,
+"Financial Services Business"
+]
+]
+},
+"7267.T": {
+"v": 2,
+"fy": "2026-03-31",
+"form": "20-F",
+"acc": "0001193125-26-274991",
+"axis": "ProductsAndServicesAxis",
+"items": [
+[
+"Automobiles And Relevant Parts",
+70.3,
+"Automobiles And Relevant Parts"
+],
+[
+"Motorcycles All Terrain Vehicles Side By Sides And Relevant Parts",
+18.4,
+"Motorcycles All Terrain Vehicles Side By Sides And Relevant Parts"
+]
+]
+},
+"8306.T": {
+"v": 2,
+"fy": "2026-03-31",
+"form": "20-F",
+"acc": "0001628280-26-047095",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Other fees and commissions",
+28.0,
+"Other fees and commissions"
+],
+[
+"Fees and commissions on security-related services",
+17.9,
+"Fees and commissions on security-related services"
+]
+]
 }
 }
