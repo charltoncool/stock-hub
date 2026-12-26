@@ -25,6 +25,9 @@ SEGMENT_AXES = {"StatementBusinessSegmentsAxis", "SegmentsAxis"}
 SKIP_MEMBER = re.compile(r"Elimination|Intersegment|Consolidat|Reconcil|Corporate|Adjust", re.I)
 
 
+INFO = {}
+
+
 def get(url, binary=False):
     for i in range(3):
         try:
@@ -60,10 +63,39 @@ def latest_annual(cik):
     return None
 
 
+def labels(base, names):
+    """讀公司自己的標籤檔（_lab.xml），把成員代號換成年報上的正式名稱。"""
+    lab = [n for n in names if n.endswith("_lab.xml")]
+    if not lab:
+        return {}
+    root = ET.fromstring(get(f"{base}/{lab[0]}", binary=True))
+    loc, arcs, texts = {}, [], {}
+    X = "{http://www.w3.org/1999/xlink}"
+    for e in root.iter():
+        t = local(e.tag)
+        if t == "loc":
+            loc[e.get(X + "label")] = e.get(X + "href", "").split("#")[-1]
+        elif t == "labelArc":
+            arcs.append((e.get(X + "from"), e.get(X + "to")))
+        elif t == "label":
+            role = e.get(X + "role", "")
+            pri = 0 if role.endswith("/terseLabel") else 1 if role.endswith("/label") else 2
+            texts.setdefault(e.get(X + "label"), []).append((pri, (e.text or "").strip()))
+    out = {}
+    for fr, to in arcs:
+        el = loc.get(fr)
+        if el and to in texts:
+            best = sorted(texts[to])[0][1]
+            if best and (el not in out or sorted(texts[to])[0][0] == 0):
+                out[el] = best
+    return out
+
+
 def instance_url(cik, acc):
     base = f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-', '')}"
     idx = json.loads(get(base + "/index.json"))
     names = [x["name"] for x in idx["directory"]["item"]]
+    INFO["labels"] = lambda: labels(base, names)
     pick = [n for n in names if n.endswith("_htm.xml")]
     if not pick:
         pick = [n for n in names if n.endswith(".xml") and not re.search(r"(_cal|_def|_lab|_pre|FilingSummary|MetaLinks)", n, re.I)
@@ -120,14 +152,17 @@ def breakdown(xml_bytes):
         end, dims = ctx[e.get("contextRef")]
         if not dims:
             totals.setdefault(end, {})[t] = v
-        elif len(dims) == 1:
-            axis, mem = dims[0]
-            parts.setdefault((end, axis, t), {})[mem] = v
+        else:
+            core = [d for d in dims if not (d[0] == "ConsolidationItemsAxis" and d[1].endswith("OperatingSegmentsMember"))]
+            if len(core) == 1:
+                axis, mem = core[0]
+                key = (end, axis, t, len(dims) > 1)
+                parts.setdefault(key, {})[mem] = v
     if not totals:
-        return None
+        return (None, None, None)
     fy = max(totals)
     best = None
-    for (end, axis, t), mems in parts.items():
+    for (end, axis, t, _), mems in parts.items():
         if end != fy or not (axis in PRODUCT_AXES or axis in SEGMENT_AXES):
             continue
         total = totals[fy].get(t) or max(totals[fy].values())
@@ -140,7 +175,7 @@ def breakdown(xml_bytes):
         rank = (0 if axis in PRODUCT_AXES and len(items) <= 12 else 1, -len(items))
         if best is None or rank < best[0]:
             top = sorted(items.items(), key=lambda kv: -kv[1])[:2]
-            best = (rank, axis, [[label(m), round(v / total * 100, 1)] for m, v in top])
+            best = (rank, axis, [[m, round(v / total * 100, 1)] for m, v in top])
     return (fy, best[1], best[2]) if best else (fy, None, None)
 
 
@@ -172,6 +207,12 @@ def main(only=None):
                 continue
             fy, axis, items = breakdown(get(url, binary=True))
             if items:
+                try:
+                    labs = INFO["labels"]()
+                except Exception as e:  # noqa: BLE001
+                    print("  標籤檔失敗", e)
+                    labs = {}
+                items = [[re.sub(r"\s*\[Member\]$", "", labs.get(m.replace(":", "_"), "")) or label(m), p] for m, p in items]
                 out[s] = {"fy": fy, "form": form, "acc": acc, "axis": axis, "items": items}
                 print(f"{s}: {form} {fy} {axis} {items}")
             else:
