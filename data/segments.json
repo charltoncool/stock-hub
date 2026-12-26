@@ -1,0 +1,50 @@
+{
+"MSFT": {
+"fy": "2026-06-30",
+"form": "10-K",
+"acc": "0001193125-26-323660",
+"axis": "StatementBusinessSegmentsAxis",
+"items": [
+[
+"Productivity And Business Processes",
+42.2
+],
+[
+"Intelligent Cloud",
+41.5
+]
+]
+},
+"TSM": {
+"fy": "2025-12-31",
+"form": "20-F",
+"acc": "0001628280-26-025362",
+"axis": "ProductsAndServicesAxis",
+"items": [
+[
+"Wafer",
+85.9
+],
+[
+"Other Products",
+14.1
+]
+]
+},
+"AMZN": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001018724-26-000004",
+"axis": "StatementBusinessSegmentsAxis",
+"items": [
+[
+"North America Segment",
+59.5
+],
+[
+"International Segment",
+22.6
+]
+]
+}
+}
