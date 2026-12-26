@@ -199,7 +199,7 @@ def main(only=None):
                 print(f"{s}: 找不到年報")
                 continue
             form, acc, doc, rep = got
-            if old.get(s, {}).get("acc") == acc and old[s].get("items"):
+            if old.get(s, {}).get("acc") == acc and old[s].get("items") and old[s].get("v") == 2:
                 continue
             url = instance_url(c, acc)
             if not url:
@@ -213,7 +213,7 @@ def main(only=None):
                     print("  標籤檔失敗", e)
                     labs = {}
                 items = [[re.sub(r"\s*\[Member\]$", "", labs.get(m.replace(":", "_"), "")) or label(m), p] for m, p in items]
-                out[s] = {"fy": fy, "form": form, "acc": acc, "axis": axis, "items": items}
+                out[s] = {"v": 2, "fy": fy, "form": form, "acc": acc, "axis": axis, "items": items}
                 print(f"{s}: {form} {fy} {axis} {items}")
             else:
                 print(f"{s}: {form} {fy} 沒有可用的業務拆分")
