@@ -46,5 +46,133 @@
 22.6
 ]
 ]
+},
+"NVDA": {
+"fy": "2026-01-25",
+"form": "10-K",
+"acc": "0001045810-26-000021",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Compute",
+75.2
+],
+[
+"Networking",
+14.5
+]
+]
+},
+"AAPL": {
+"fy": "2026-09-26",
+"form": "10-K",
+"acc": "0000320193-26-000026",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"I Phone",
+53.1
+],
+[
+"Service",
+25.8
+]
+]
+},
+"ASML": {
+"fy": "2025-12-31",
+"form": "20-F",
+"acc": "0001628280-26-011378",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"NXE",
+31.9
+],
+[
+"Arf Immersion",
+31.5
+]
+]
+},
+"GOOGL": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001652044-26-000018",
+"axis": "StatementBusinessSegmentsAxis",
+"items": [
+[
+"Google Services",
+85.1
+],
+[
+"Google Cloud",
+14.6
+]
+]
+},
+"META": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001628280-26-003942",
+"axis": "StatementBusinessSegmentsAxis",
+"items": [
+[
+"Family Of Apps",
+98.9
+],
+[
+"Reality Labs",
+1.1
+]
+]
+},
+"AVGO": {
+"fy": "2026-11-01",
+"form": "10-K",
+"acc": "0001730168-26-000094",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Product",
+80.2
+],
+[
+"Subscriptionsand Services",
+19.8
+]
+]
+},
+"MU": {
+"fy": "2026-09-03",
+"form": "10-K",
+"acc": "0000723125-26-000023",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"DRAM Products",
+75.6
+],
+[
+"NAND Products",
+23.9
+]
+]
+},
+"TSLA": {
+"fy": "2025-12-31",
+"form": "10-K",
+"acc": "0001628280-26-003952",
+"axis": "ProductOrServiceAxis",
+"items": [
+[
+"Automotive Sales",
+69.4
+],
+[
+"Energy Generation And Storage",
+13.5
+]
+]
 }
 }
