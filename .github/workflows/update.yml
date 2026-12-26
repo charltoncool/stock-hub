@@ -2,12 +2,9 @@ name: 更新資料並部署
 
 on:
   schedule:
-    # GitHub 排程常延遲或漏跑，所以每個收盤後都排一次主更新＋兩次快速補跑
-    - cron: "40 21 * * 1-5"   # 台北 05:40 美股收盤後主更新（冬令 05:00、夏令 04:00 收盤）
-    - cron: "30 23 * * 1-5"   # 台北 07:30 補跑（只更新報價）
-    - cron: "15 1 * * 2-6"    # 台北 09:15 補跑（只更新報價）
-    - cron: "30 8 * * 1-5"    # 台北 16:30 日股、港股收盤後主更新
-    - cron: "30 10 * * 1-5"   # 台北 18:30 補跑（只更新報價）
+    # 收盤後 1～2 小時再抓（免費資料源本來就有時間差）；萬一排程延遲或漏跑，另有每小時的「資料新鮮度檢查」會自動補跑
+    - cron: "10 23 * * 1-5"   # 台北 07:10 美股（冬令 05:00、夏令 04:00 收盤）
+    - cron: "20 9 * * 1-5"    # 台北 17:20 日股（14:30 收盤）、港股（16:00 收盤）
   workflow_dispatch:
     inputs:
       redeploy:
@@ -58,13 +55,11 @@ jobs:
             python scripts/fetch.py --translate-only
           elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.details }}" = "false" ]; then
             python scripts/fetch.py --no-details
-          elif [ "${{ github.event.schedule }}" = "30 23 * * 1-5" ] || [ "${{ github.event.schedule }}" = "15 1 * * 2-6" ] || [ "${{ github.event.schedule }}" = "30 10 * * 1-5" ]; then
-            python scripts/fetch.py --no-details
           else
             python scripts/fetch.py
           fi
       - name: 定期定額篩選（每天美股收盤後一次）
-        if: github.event.schedule == '40 21 * * 1-5' || inputs.dca == true
+        if: github.event.schedule == '10 23 * * 1-5' || inputs.dca == true
         run: python scripts/dca.py
         continue-on-error: true
       - name: 提交資料

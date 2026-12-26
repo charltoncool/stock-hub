@@ -184,7 +184,7 @@ function qualityBanner(m) {
   const d = S.data, q = d.quality, msgs = [];
   const hrs = (Date.now() - new Date(d.updated)) / 36e5;
   const wd = new Date(Date.now() + 8 * 36e5).getUTCDay(); // 台北星期
-  if (hrs > ((wd >= 2 && wd <= 5) ? 30 : 60)) msgs.push(`資料已 ${Math.floor(hrs)} 小時沒有更新，數字可能不是最新`);
+  if (hrs > ((wd >= 2 && wd <= 5) ? 30 : 60)) msgs.push(`資料已 ${Math.floor(hrs)} 小時沒有更新，數字可能不是最新（若遇假日休市則屬正常），系統每小時會自動檢查並補抓`);
   if (q) {
     const mk = q.markets && q.markets[m];
     if (mk && !mk.ok) msgs.push(`${MK[m]}有 ${mk.staleCount} 檔報價停在較舊的日期（最新交易日應為 ${md(mk.expected)}），系統下次更新會自動重抓`);
@@ -882,7 +882,7 @@ function openAbout() {
       <div>・美股內部人交易：SEC Form 4（經 Yahoo Finance 彙整）</div>
       <div>・「資金」為成交金額 × 漲跌推估，非官方法人買賣超</div>
       <div>・多空判斷、情緒指標、定額篩選分數皆為規則式計算</div>
-      <div>・每次更新後自動檢查：日期是否為最新交易日、單日漲跌是否異常、是否缺值、檔數是否齊全；不是最新的會自動重抓</div>
+      <div>・每次更新後自動檢查：日期是否為最新交易日、單日漲跌是否異常、是否缺值、檔數是否齊全；不是最新的會自動重抓；另外每小時獨立檢查一次網站資料是否為最新交易日，過期就自動補抓（休市日自動略過）</div>
       ${S.data && S.data.quality ? `<div>・最近一次檢查：${S.data.quality.ok ? '<span style="color:#4ade80">全部通過 ✓</span>' : '<span style="color:#fbbf24">部分未通過（今日頁有說明）</span>'}</div>` : ""}
       <div>・新聞僅列標題（機器翻譯）與原文連結</div>
       <div>・更新時間：週一至五台灣 06:30、16:30；最近更新 ${esc(upd)}</div></div>`;
