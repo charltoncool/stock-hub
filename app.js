@@ -101,6 +101,7 @@ async function load() {
   else if (hash.startsWith("t/")) { const [n, mk] = hash.slice(2).split("/"); openTheme(n, mk || "ALL"); }
   render();
   whatsNew();
+  eventPopup();
 }
 
 /* ---------- 版本更新公告：每個版本只跳一次 ---------- */
@@ -120,6 +121,30 @@ function whatsNew() {
   document.body.appendChild(el);
   el.querySelector(".wn-ok").onclick = () => { localStorage.setItem("seenVersion", APP_VERSION); el.remove(); };
 }
+
+/* ---------- 活動圖卡：活動期間每天第一次打開跳一次，今日頁有固定入口 ---------- */
+const EVENT = { id: "cny2027", start: "20261231", end: "20270228", title: "【羊羊得億】春節海外股票交易喜羊羊", img: "events/cny2027.jpg" };
+const tpeToday = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10).replace(/-/g, "");
+const eventOn = () => { const d = tpeToday(); return d >= EVENT.start && d <= EVENT.end; };
+function showEvent(byUser) {
+  if (document.querySelector(".whatsnew")) { if (!byUser) return setTimeout(() => showEvent(false), 600); }
+  const el = document.createElement("div");
+  el.className = "whatsnew ev";
+  el.innerHTML = `<div class="ev-card" role="dialog" aria-label="${EVENT.title}">
+    <img src="${EVENT.img}" alt="${EVENT.title}">
+    <div class="ev-hint">雙指可放大查看・活動期間可隨時在「今日」頁上方點開</div>
+    <button class="wn-ok">知道了</button></div>`;
+  document.body.appendChild(el);
+  el.querySelector("img").onerror = () => el.remove();
+  el.querySelector(".wn-ok").onclick = () => el.remove();
+  el.onclick = (e) => { if (e.target === el) el.remove(); };
+}
+function eventPopup() {
+  if (!eventOn() || localStorage.getItem("evDay") === tpeToday()) return;
+  localStorage.setItem("evDay", tpeToday());
+  showEvent(false);
+}
+const eventChip = () => (eventOn() ? `<div class="ev-chip" data-act="event">🧧 ${EVENT.title}<u>查看活動</u></div>` : "");
 
 const inMkt = (s, mkt = S.market) => mkt === "ALL" || s.market === mkt;
 const stocksIn = (mkt = S.market) => S.data.stocks.filter((s) => inMkt(s, mkt));
@@ -205,7 +230,7 @@ function viewToday() {
   const pill = (s, extra) => `<span class="pill" data-sym="${esc(s.symbol)}">${esc(s.name)} <span class="${extra ? "" : cls(s.chg1d)}">${extra ?? pct(s.chg1d)}</span></span>`;
   const tpill = (t) => `<span class="pill" data-theme="${esc(t.name)}" data-mkt="${m}">${esc(t.name)} <span class="${cls(t.f5)}">${usd(t.f5)}</span></span>`;
   const sc = sen.score;
-  let h = qualityBanner(m) + `<div class="notice" data-act="about">⚠️ 僅供個人研究及內部學習交流參考，不構成任何投資建議；資料可能延遲或有誤，請以官方資訊為準。<u>完整聲明</u></div>
+  let h = qualityBanner(m) + eventChip() + `<div class="notice" data-act="about">⚠️ 僅供個人研究及內部學習交流參考，不構成任何投資建議；資料可能延遲或有誤，請以官方資訊為準。<u>完整聲明</u></div>
   <div class="card hero" style="margin-top:6px">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <b style="font-size:16px">今日重點 <span class="muted">${md(idxDate)}</span></b>
@@ -870,6 +895,7 @@ document.addEventListener("click", async (e) => {
   }
   const act = e.target.closest("[data-act]");
   if (act && act.dataset.act === "about") { e.preventDefault(); openAbout(); return; }
+  if (act && act.dataset.act === "event") { showEvent(true); return; }
   if (act) {
     if (act.dataset.act === "play") togglePlay();
     return;
