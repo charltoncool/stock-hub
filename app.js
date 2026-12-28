@@ -123,7 +123,24 @@ function whatsNew() {
 }
 
 /* ---------- 活動圖卡：活動期間每天第一次打開跳一次，今日頁有固定入口 ---------- */
-const EVENT = { id: "cny2027", start: "20261231", end: "20270228", title: "【羊羊得億】春節海外股票交易喜羊羊", img: "events/cny2027.jpg" };
+const EVENT = { id: "cny2027", start: "20261231", end: "20270228", title: "【羊羊得億】春節海外股票交易喜羊羊" };
+const EVENT_HTML = `<div class="ev-period">計算期間 116/1/1～116/2/28 累積交易（新台幣）</div>
+  <div class="ev-tier"><div class="ev-h">第一重　羊帆啟航抽紅包</div>
+    <p>每滿等值 <b>NT$66 萬</b>，獲一次抽獎機會</p>
+    <p>使用華南e指沖：交易金額以 <b>2 倍</b>計算</p>
+    <p class="ev-boost">2/2～2/10 台股休市期間加碼：交易金額以 <b>2 倍</b>計算，使用華南e指沖以 <b>4 倍</b>計算</p>
+    <p class="ev-prize">全國電子禮券（或等值商品）NT$88,000×1 名、NT$20,000×2 名、NT$10,000×5 名、NT$2,000×10 名</p>
+    <small>每 ID 限中獎一次</small></div>
+  <div class="ev-tier"><div class="ev-h">第二重　羊年大發全配大禮包</div>
+    <p>每滿等值 <b>NT$300 萬</b>，獲一次抽獎機會</p>
+    <p>使用華南e指沖：交易金額以 <b>1.5 倍</b>計算</p>
+    <p class="ev-prize">iPad mini（512GB、奈米紋理玻璃、WiFi＋行動網路款）＋Apple Pencil Pro＋聰穎雙面夾，總價值 NT$48,880（或等值商品／禮券）×5 名</p>
+    <small>每 ID 限中獎一次</small></div>
+  <div class="ev-tier"><div class="ev-h">第三重　e指沖達人滿額送</div>
+    <p>華南e指沖累積交易滿等值 <b>NT$1 億</b>，即獲贈禮券</p>
+    <p class="ev-prize">全國電子禮券（或等值商品）NT$10,000，不限名額</p>
+    <small>每 ID 限領一次</small></div>
+  <div class="ev-note">以上為重點整理，實際活動辦法以官方公告為準。</div>`;
 const tpeToday = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10).replace(/-/g, "");
 const eventOn = () => { const d = tpeToday(); return d >= EVENT.start && d <= EVENT.end; };
 function showEvent(byUser) {
@@ -131,11 +148,10 @@ function showEvent(byUser) {
   const el = document.createElement("div");
   el.className = "whatsnew ev";
   el.innerHTML = `<div class="ev-card" role="dialog" aria-label="${EVENT.title}">
-    <img src="${EVENT.img}" alt="${EVENT.title}">
-    <div class="ev-hint">雙指可放大查看・活動期間可隨時在「今日」頁上方點開</div>
+    <div class="ev-title">🧧 ${EVENT.title}</div><div class="ev-body">${EVENT_HTML}</div>
+    <div class="ev-hint">活動期間可隨時在「今日」頁上方點開</div>
     <button class="wn-ok">知道了</button></div>`;
   document.body.appendChild(el);
-  el.querySelector("img").onerror = () => el.remove();
   el.querySelector(".wn-ok").onclick = () => el.remove();
   el.onclick = (e) => { if (e.target === el) el.remove(); };
 }
