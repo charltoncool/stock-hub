@@ -1511,12 +1511,12 @@
 [
 "Test System",
 90.3,
-"半導體測試系統"
+"Test System"
 ],
 [
 "Services",
 9.7,
-"服務及其他"
+"服務"
 ]
 ]
 },
@@ -1529,12 +1529,12 @@
 [
 "Dedicated video game platform",
 96.8,
-"遊戲主機與軟體"
+"Dedicated video game platform"
 ],
 [
 "IP related",
 3.2,
-"IP 授權相關"
+"IP related"
 ]
 ]
 },
@@ -1547,12 +1547,12 @@
 [
 "電子材料",
 39.5,
-"電子材料（矽晶圓等）"
+"電子材料"
 ],
 [
 "生活環境基盤材料",
 38.1,
-"生活環境基礎材料（PVC 等）"
+"生活環境基盤材料"
 ]
 ]
 },
@@ -1565,12 +1565,12 @@
 [
 "ソフトバンク事業",
 89.9,
-"電信事業（軟銀）"
+"ソフトバンク事業"
 ],
 [
 "AIコンピューティング",
 8.2,
-"AI 運算（Arm 等）"
+"AIコンピューティング"
 ]
 ]
 },
@@ -1583,12 +1583,12 @@
 [
 "食料",
 34.7,
-"食品"
+"食料"
 ],
 [
 "エネルギー・化学品",
 20.7,
-"能源與化學品"
+"エネルギー・化学品"
 ]
 ]
 },
@@ -1601,12 +1601,12 @@
 [
 "生活産業",
 24.4,
-"生活產業"
+"生活産業"
 ],
 [
 "エネルギー",
 23.1,
-"能源"
+"エネルギー"
 ]
 ]
 },
@@ -1619,12 +1619,12 @@
 [
 "海外ユニクロ",
 60.9,
-"海外 UNIQLO"
+"海外ユニクロ"
 ],
 [
 "国内ユニクロ",
 27.4,
-"日本 UNIQLO"
+"国内ユニクロ"
 ]
 ]
 },
@@ -1637,12 +1637,12 @@
 [
 "エナジー",
 30.3,
-"能源"
+"エナジー"
 ],
 [
 "コネクティブインダストリーズ",
 28.4,
-"互聯工業"
+"コネクティブインダストリーズ"
 ]
 ]
 },
@@ -1655,12 +1655,12 @@
 [
 "人材派遣",
 45.4,
-"人力派遣"
+"人材派遣"
 ],
 [
 "HRテクノロジー",
 39.3,
-"HR 科技（Indeed 等）"
+"HRテクノロジー"
 ]
 ]
 },
@@ -1673,12 +1673,12 @@
 [
 "総合ICT",
 42.7,
-"綜合 ICT（行動通訊 docomo）"
+"総合ICT"
 ],
 [
 "グローバル・ソリューション",
 33.0,
-"全球解決方案"
+"グローバル・ソリューション"
 ]
 ]
 },
@@ -1691,12 +1691,12 @@
 [
 "Energy Systems",
 41.5,
-"能源系統"
+"Energy Systems"
 ],
 [
 "Aircraft, Defense & Space",
 28.1,
-"航空、國防與太空"
+"Aircraft, Defense & Space"
 ]
 ]
 },
@@ -1709,12 +1709,12 @@
 [
 "パワースポーツ",
 30.7,
-"機車與動力運動"
+"パワースポーツ"
 ],
 [
 "航空宇宙システム",
 27.6,
-"航空太空"
+"航空宇宙システム"
 ]
 ]
 },
@@ -1727,12 +1727,12 @@
 [
 "G&NS",
 36.6,
-"遊戲與網路（PlayStation）"
+"G&NS"
 ],
 [
 "ET&S",
 17.7,
-"娛樂科技與服務"
+"ET&S"
 ]
 ]
 },
@@ -1745,12 +1745,12 @@
 [
 "VAS",
 49.1,
-"增值服務（遊戲、社群）"
+"VAS"
 ],
 [
 "FinTech and Business Services",
 30.5,
-"金融科技與企業服務（含雲端）"
+"FinTech and Business Services"
 ]
 ]
 },
@@ -1763,12 +1763,12 @@
 [
 "Core Local Commerce",
 71.5,
-"核心本地商業（外賣、到店、酒旅）"
+"Core Local Commerce"
 ],
 [
 "New Initiatives",
 28.5,
-"新業務"
+"New Initiatives"
 ]
 ]
 },
@@ -1781,12 +1781,12 @@
 [
 "Smartphone x AIoT",
 76.8,
-"手機 × AIoT"
+"Smartphone x AIoT"
 ],
 [
 "Smart EV, AI and other new initiatives",
 23.2,
-"智慧電動車及 AI 等新業務"
+"Smart EV, AI and other new initiatives"
 ]
 ]
 },
@@ -1799,12 +1799,12 @@
 [
 "Automobiles and related products",
 80.7,
-"汽車及相關產品"
+"Automobiles and related products"
 ],
 [
 "Mobile handset components and assembly",
 19.3,
-"手機零件及組裝"
+"Mobile handset components and assembly"
 ]
 ]
 },
@@ -1817,12 +1817,12 @@
 [
 "Online marketing services",
 57.1,
-"線上行銷（廣告）"
+"Online marketing services"
 ],
 [
 "Live streaming",
 27.4,
-"直播打賞"
+"Live streaming"
 ]
 ]
 },
@@ -1840,7 +1840,7 @@
 [
 "Other sales and services",
 5.0,
-"其他銷售與服務"
+"Other sales and services"
 ]
 ]
 },
@@ -1854,7 +1854,7 @@
 [
 "single",
 100.0,
-"半導體製造設備"
+"single"
 ]
 ]
 },
@@ -1868,7 +1868,7 @@
 [
 "single",
 100.0,
-"晶圓代工"
+"single"
 ]
 ]
 },
@@ -1882,7 +1882,7 @@
 [
 "single",
 100.0,
-"晶圓代工"
+"single"
 ]
 ]
 }
