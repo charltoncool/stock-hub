@@ -268,3 +268,7 @@ ol.terms li { margin: 4px 0; }
 .biz i { font-style: normal; color: var(--muted); margin: 0 5px; }
 .biz small { display: block; color: var(--muted); font-size: 11px; }
 .biz.muted { color: var(--muted); font-size: 12px; }
+table.stats{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+table.stats th,table.stats td{padding:4px 6px;text-align:right;border-bottom:1px solid #1f2a3d}
+table.stats th:first-child,table.stats td:first-child{text-align:left}
+table.stats th{color:#8b97ad;font-weight:500}

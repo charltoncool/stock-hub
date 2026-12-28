@@ -886,7 +886,8 @@ function openAbout() {
   showSheet("about");
   $("#starBtn").hidden = true;
   const upd = S.data ? new Date(S.data.updated).toLocaleString("zh-TW", { hour12: false }) : "—";
-  $("#sheetBody").innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin:6px 0 14px">${document.querySelector(".radar").outerHTML}<div class="title"><strong>海外雷達</strong><small>美・日・港 投資情報 ｜ 設計：王崇禮</small></div></div>
+  $("#sheetBody").innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin:6px 0 14px">${document.querySelector(".radar").outerHTML}<div class="title" id="secretTap"><strong>海外雷達</strong><small>美・日・港 投資情報 ｜ 設計：王崇禮</small></div></div>
+    <div id="statsBox" class="card" hidden></div>
     <h3>免責聲明</h3><div class="card" style="font-size:14px;line-height:1.8">${TERMS_HTML}<p class="muted" style="margin:6px 0 0">資料來源：Yahoo Finance、SEC 等；新聞僅列標題摘要，請點連結閱讀原文。</p></div>
     <h3>資料說明</h3><div class="card" style="font-size:13px;line-height:1.8;color:#c7d0e3">
       <div>・行情、財報、法人持股、分析師評等：Yahoo Finance</div>
@@ -896,7 +897,9 @@ function openAbout() {
       <div>・每次更新後自動檢查：日期是否為最新交易日、單日漲跌是否異常、是否缺值、檔數是否齊全；不是最新的會自動重抓；另外每小時獨立檢查一次網站資料是否為最新交易日，過期就自動補抓（休市日自動略過）</div>
       ${S.data && S.data.quality ? `<div>・最近一次檢查：${S.data.quality.ok ? '<span style="color:#4ade80">全部通過 ✓</span>' : '<span style="color:#fbbf24">部分未通過（今日頁有說明）</span>'}</div>` : ""}
       <div>・新聞僅列標題（機器翻譯）與原文連結</div>
-      <div>・更新時間：週一至五台灣 06:30、16:30；最近更新 ${esc(upd)}</div></div>`;
+      <div>・更新時間：各市場收盤後 1～2 小時（約台灣 07:10 美股、17:20 日港股）；最近更新 ${esc(upd)}</div></div>`;
+  let taps = 0, tt = 0;
+  $("#secretTap").onclick = () => { clearTimeout(tt); tt = setTimeout(() => { taps = 0; }, 2500); if (++taps >= 5) { taps = 0; showStats(); } };
 }
 $("#aboutBtn").onclick = openAbout;
 $("#sheetClose").onclick = closeSheet;
@@ -941,10 +944,38 @@ function askTerms(next) {
   cb.onchange = () => { ok.disabled = !cb.checked; };
   ok.onclick = () => { localStorage.setItem("terms", TERMS_VERSION); el.remove(); next(); };
 }
+/* 使用人數統計：只送「次數」到免費計數服務，不含任何個人資料 */
+const CNT = "https://abacus.jasoncameron.dev", CNS = "hwradar-k7q2m";
+const tpeDay = (ms = Date.now()) => new Date(ms + 8 * 3600e3).toISOString().slice(0, 10).replace(/-/g, "");
+function track(login) {
+  if (/^(localhost|127\.)/.test(location.hostname)) return;
+  const hit = (k) => fetch(`${CNT}/hit/${CNS}/${k}`).catch(() => {});
+  const d = tpeDay();
+  hit("opens"); hit("opens-" + d);
+  if (!localStorage.getItem("dev")) { localStorage.setItem("dev", "1"); hit("devices"); }
+  if (localStorage.getItem("seenDay") !== d) { localStorage.setItem("seenDay", d); hit("dau-" + d); }
+  if (login) hit("logins");
+}
+async function showStats() {
+  const box = $("#statsBox");
+  if (!box) return;
+  box.hidden = false;
+  box.innerHTML = `<div class="muted">讀取中…</div>`;
+  const get = (k) => fetch(`${CNT}/get/${CNS}/${k}`).then((r) => (r.ok ? r.json() : { value: 0 })).then((j) => j.value || 0).catch(() => null);
+  const days = [...Array(7)].map((_, i) => tpeDay(Date.now() - i * 864e5));
+  const [dev, opens, logins, ...rest] = await Promise.all([get("devices"), get("opens"), get("logins"), ...days.flatMap((d) => [get("dau-" + d), get("opens-" + d)])]);
+  if (dev === null) { box.innerHTML = `<div class="muted">暫時讀不到統計，請稍後再試</div>`; return; }
+  const rows = days.map((d, i) => `<tr><td>${+d.slice(4, 6)}/${+d.slice(6)}</td><td class="num">${rest[i * 2] ?? "—"}</td><td class="num">${rest[i * 2 + 1] ?? "—"}</td></tr>`).join("");
+  box.innerHTML = `<div style="font-weight:700;margin-bottom:6px">使用統計（僅你可見的隱藏頁）</div>
+    <div class="grid4" style="grid-template-columns:repeat(3,1fr)"><div class="tile"><div class="n">使用裝置數</div><div class="v num">${dev}</div></div><div class="tile"><div class="n">累計開啟</div><div class="v num">${opens}</div></div><div class="tile"><div class="n">輸入密碼登入</div><div class="v num">${logins}</div></div></div>
+    <table class="stats"><tr><th>日期</th><th>當日裝置</th><th>當日開啟</th></tr>${rows}</table>
+    <div class="muted" style="font-size:12px;margin-top:6px">裝置數＝每支手機／電腦只算一次（換瀏覽器或清除資料會重算）。自 12/28 起開始累計。</div>`;
+}
 async function gate() {
   let auth = null;
   try { const r = await fetch("auth.json", { cache: "no-cache" }); if (r.ok) auth = await r.json(); } catch (_) { /* 沒上鎖 */ }
   if (!auth || localStorage.getItem("auth") === auth.hash) {
+    if (auth) track(false);
     if (auth && localStorage.getItem("terms") !== TERMS_VERSION) return askTerms(load);
     return load();
   }
@@ -963,6 +994,7 @@ async function gate() {
       localStorage.setItem("auth", h);
       localStorage.setItem("terms", TERMS_VERSION);
       box.hidden = true;
+      track(true);
       load();
     } else {
       msg.textContent = "密碼不正確，請向轄區主管確認本季密碼";
